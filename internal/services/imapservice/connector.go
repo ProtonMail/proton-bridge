@@ -972,35 +972,61 @@ func (s *Connector) importMessage(
 }
 
 func (s *Connector) createDraftWithParser(ctx context.Context, parser *parser.Parser, addrKR *crypto.KeyRing, sender proton.Address) (proton.Message, error) {
-	message, err := message.ParseWithParser(parser, true)
+	parsedMsg, err := message.ParseWithParser(parser, true)
 	if err != nil {
 		return proton.Message{}, fmt.Errorf("failed to parse message: %w", err)
 	}
 
-	decBody := string(message.PlainBody)
-	if message.RichBody != "" {
-		decBody = string(message.RichBody)
+	decBody := string(parsedMsg.PlainBody)
+	if parsedMsg.RichBody != "" {
+		decBody = string(parsedMsg.RichBody)
+	}
+
+	references := slices.Clone(parsedMsg.References)
+	if parsedMsg.InReplyTo != "" {
+		references = append(references, parsedMsg.InReplyTo)
+	}
+
+	parentID, err := s.getParentID(ctx, references)
+	if err != nil {
+		s.log.WithError(err).Warn("Failed to get parent ID for draft")
+	}
+
+	var action proton.CreateDraftAction
+	if parentID != "" {
+		if len(parsedMsg.InReplyTo) > 0 {
+			// Thunderbird fills both In-Reply-To and X-Forwarded-Message-Id when forwarding.
+			if parsedMsg.InReplyTo == parsedMsg.XForward {
+				action = proton.ForwardAction
+			} else {
+				action = proton.ReplyAction
+			}
+		} else {
+			action = proton.ForwardAction
+		}
 	}
 
 	draft, err := s.client.CreateDraft(ctx, addrKR, proton.CreateDraftReq{
 		Message: proton.DraftTemplate{
-			Subject:  message.Subject,
+			Subject:  parsedMsg.Subject,
 			Body:     decBody,
-			MIMEType: message.MIMEType,
+			MIMEType: parsedMsg.MIMEType,
 
 			Sender:  &mail.Address{Name: sender.DisplayName, Address: sender.Email},
-			ToList:  message.ToList,
-			CCList:  message.CCList,
-			BCCList: message.BCCList,
+			ToList:  parsedMsg.ToList,
+			CCList:  parsedMsg.CCList,
+			BCCList: parsedMsg.BCCList,
 
-			ExternalID: message.ExternalID,
+			ExternalID: parsedMsg.ExternalID,
 		},
+		ParentID: parentID,
+		Action:   action,
 	})
 	if err != nil {
 		return proton.Message{}, fmt.Errorf("failed to create draft: %w", err)
 	}
 
-	for _, att := range message.Attachments {
+	for _, att := range parsedMsg.Attachments {
 		disposition := proton.AttachmentDisposition
 		if att.Disposition == "inline" && att.ContentID != "" {
 			disposition = proton.InlineDisposition
@@ -1019,6 +1045,85 @@ func (s *Connector) createDraftWithParser(ctx context.Context, parser *parser.Pa
 	}
 
 	return draft, nil
+}
+
+func (s *Connector) getParentID(ctx context.Context, references []string) (string, error) {
+	if len(references) == 0 {
+		return "", nil
+	}
+
+	var (
+		parentID string
+		internal []string
+		external []string
+	)
+
+	// Collect all the internal and external references of the message.
+	for _, ref := range references {
+		if strings.Contains(ref, message.InternalIDDomain) {
+			internal = append(internal, strings.TrimSuffix(ref, "@"+message.InternalIDDomain))
+		} else if ref != "" {
+			external = append(external, ref)
+		}
+	}
+
+	var addrID string
+	if s.addressMode == usertypes.AddressModeSplit {
+		addrID = s.addrID
+	}
+
+	// Try to find a parent ID in the internal references.
+	for _, id := range internal {
+		metadata, err := s.client.GetMessageMetadataPage(ctx, 0, 150, proton.MessageFilter{
+			ID:        []string{id},
+			AddressID: addrID,
+		})
+		if err != nil {
+			return "", fmt.Errorf("failed to get message metadata: %w", err)
+		}
+
+		for _, m := range metadata {
+			if !m.IsDraft() {
+				parentID = m.ID
+			}
+		}
+	}
+
+	// If no parent was found, try to find it in the last external reference.
+	// There can be multiple messages with the same external ID; in this case, we first look if
+	// there is a single one sent by this account (with the `MessageFlagSent` flag set), if yes,
+	// then pick that, otherwise don't pick any parent.
+	if parentID == "" && len(external) > 0 {
+		metadata, err := s.client.GetMessageMetadataPage(ctx, 0, 150, proton.MessageFilter{
+			ExternalID: external[len(external)-1],
+			AddressID:  addrID,
+		})
+		if err != nil {
+			return "", fmt.Errorf("failed to get message metadata: %w", err)
+		}
+
+		switch len(metadata) {
+		case 1:
+			// We can only reference messages that have been sent or received. If this message is a draft
+			// it needs to be ignored.
+			if metadata[0].Flags.Has(proton.MessageFlagSent) || metadata[0].Flags.Has(proton.MessageFlagReceived) {
+				parentID = metadata[0].ID
+			}
+		case 0:
+			// found no parents
+		default:
+			// found multiple parents, search through metadata to try to find a singular parent that
+			// was sent by this account.
+			for _, m := range metadata {
+				if m.Flags.Has(proton.MessageFlagSent) {
+					parentID = m.ID
+					break
+				}
+			}
+		}
+	}
+
+	return parentID, nil
 }
 
 func (s *Connector) publishUpdate(_ context.Context, updates ...imap.Update) {
