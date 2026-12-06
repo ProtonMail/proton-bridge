@@ -21,6 +21,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"mime"
 	"strings"
 	"unicode"
 
@@ -101,13 +102,11 @@ func changeEncodingAndKeepLastParamDefinition(v string) (out string, err error) 
 		maps.Copy(params, contMap)
 	}
 
-	// Merge ;
-	out = mediatype
-	for k, v := range params {
-		out += ";"
-		out += k
-		out += "="
-		out += v
+	// Merge the parameters back with the standard formatter. consumeValue
+	// strips the quotes of a quoted-string, so writing the values out as-is
+	// would let their content be read as further parameters.
+	if merged := mime.FormatMediaType(mediatype, params); merged != "" {
+		out = merged
 	}
 
 	return
