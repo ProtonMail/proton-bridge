@@ -982,7 +982,18 @@ func (s *Connector) createDraftWithParser(ctx context.Context, parser *parser.Pa
 		decBody = string(message.RichBody)
 	}
 
+	// Resolve the parent message from In-Reply-To/References so that
+	// drafts created via IMAP APPEND are sent as replies in the same conversation.
+	parentID := s.findDraftParentID(ctx, message.InReplyTo, message.References)
+
+	var action proton.CreateDraftAction
+	if parentID != "" {
+		action = proton.ReplyAction
+	}
+
 	draft, err := s.client.CreateDraft(ctx, addrKR, proton.CreateDraftReq{
+		ParentID: parentID,
+		Action:   action,
 		Message: proton.DraftTemplate{
 			Subject:  message.Subject,
 			Body:     decBody,
@@ -1160,4 +1171,77 @@ func (s *Connector) reportRNGError(err error) {
 		reporter.Context{"err": err.Error()}); sentryErr != nil {
 		logrus.WithError(sentryErr).Error("Failed to report RNG unavailable error to Sentry")
 	}
+}
+
+// findDraftParentID mirrors smtp.getParentID: internal references are
+// looked up by Proton message ID, otherwise the In-Reply-To (or last external reference) is
+// looked up by external Message-ID. Errors are logged and ignored (draft is created without parent).
+func (s *Connector) findDraftParentID(ctx context.Context, inReplyTo string, references []string) string {
+	refs := append([]string{}, references...)
+	if inReplyTo != "" {
+		refs = append(refs, inReplyTo)
+	}
+
+	var addrID string
+	if s.addressMode == usertypes.AddressModeSplit {
+		addrID = s.addrID
+	}
+
+	var external []string
+
+	for _, ref := range refs {
+		if !strings.HasSuffix(ref, "@"+message.InternalIDDomain) {
+			external = append(external, ref)
+			continue
+		}
+
+		metadata, err := s.client.GetMessageMetadataPage(ctx, 0, 50, proton.MessageFilter{
+			ID:        []string{strings.TrimSuffix(ref, "@"+message.InternalIDDomain)},
+			AddressID: addrID,
+		})
+		if err != nil {
+			s.log.WithError(err).Warn("Failed to look up draft parent by internal ID")
+			continue
+		}
+
+		for _, m := range metadata {
+			if !m.IsDraft() {
+				return m.ID
+			}
+		}
+	}
+
+	if len(external) == 0 {
+		return ""
+	}
+
+	metadata, err := s.client.GetMessageMetadataPage(ctx, 0, 50, proton.MessageFilter{
+		ExternalID: external[len(external)-1],
+		AddressID:  addrID,
+	})
+	if err != nil {
+		s.log.WithError(err).Warn("Failed to look up draft parent by external ID")
+		return ""
+	}
+
+	if len(metadata) == 1 {
+		if metadata[0].Flags.Has(proton.MessageFlagSent) || metadata[0].Flags.Has(proton.MessageFlagReceived) {
+			return metadata[0].ID
+		}
+		return ""
+	}
+
+	for _, m := range metadata {
+		if m.Flags.Has(proton.MessageFlagReceived) {
+			return m.ID
+		}
+	}
+
+	for _, m := range metadata {
+		if m.Flags.Has(proton.MessageFlagSent) {
+			return m.ID
+		}
+	}
+
+	return ""
 }
