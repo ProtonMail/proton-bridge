@@ -3,6 +3,13 @@
 Changelog [format](http://keepachangelog.com/en/1.0.0/)
 
 
+## Queshuachaca Bridge 3.27.3
+
+### Added
+* BRIDGE-719: Added native TLS certificate installation support on Windows.
+* BRIDGE-720: Added a desktop notification and in-app reminder for existing Windows users to install the Bridge certificate.
+
+
 ## Queshuachaca Bridge 3.27.2
 
 ### Added
