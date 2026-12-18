@@ -116,6 +116,21 @@ func TestParseMediaType(t *testing.T) {
 			wantMediaType: "attachment",
 			wantParams:    map[string]string{"filename": "😂.txt", "title": "smile"},
 		},
+		"QuotedParameterIsNotReparsed": {
+			arg:           `attachment; title=first; title=last; filename="joy.txt; charset=utf-7"`,
+			wantMediaType: "attachment",
+			wantParams:    map[string]string{"filename": "joy.txt; charset=utf-7", "title": "last"},
+		},
+		"QuotedParameterCannotAddBoundary": {
+			arg:           `multipart/mixed; boundary=real; title=first; title=last; filename="joy.txt; boundary=injected"`,
+			wantMediaType: "multipart/mixed",
+			wantParams:    map[string]string{"boundary": "real", "filename": "joy.txt; boundary=injected", "title": "last"},
+		},
+		"QuotedParameterKeepsSpaces": {
+			arg:           `attachment; title=first; title=last; filename="joy and sorrow.txt"`,
+			wantMediaType: "attachment",
+			wantParams:    map[string]string{"filename": "joy and sorrow.txt", "title": "last"},
+		},
 	}
 	for name, testData := range testTable {
 		t.Run(name, testData.run)
