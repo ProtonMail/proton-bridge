@@ -28,7 +28,13 @@ var (
 	preCompKeyPEM  []byte
 )
 
-func FastGenerateCert(_ *x509.Certificate) ([]byte, []byte, error) {
+var generateCert = certs.GenerateCert
+
+func FastGenerateCert(template *x509.Certificate) ([]byte, []byte, error) {
+	if !template.IsCA {
+		return generateCert(template)
+	}
+
 	return preCompCertPEM, preCompKeyPEM, nil
 }
 

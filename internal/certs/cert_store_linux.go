@@ -29,6 +29,6 @@ func uninstallCert([]byte) error {
 	return nil // Linux doesn't have a root cert store.
 }
 
-func isCertInstalled([]byte) bool {
-	return false
+func certificateInstallStatus([]byte) (present, trusted bool, err error) {
+	return false, false, nil
 }

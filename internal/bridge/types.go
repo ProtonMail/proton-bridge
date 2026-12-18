@@ -24,6 +24,7 @@ import (
 )
 
 type Locator interface {
+	GetMailTLSPath() string
 	ProvideSettingsPath() (string, error)
 	ProvideLogsPath() (string, error)
 	ProvideGluonCachePath() (string, error)

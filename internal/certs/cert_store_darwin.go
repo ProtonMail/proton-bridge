@@ -425,3 +425,8 @@ func isCertInstalled(certPEM []byte) bool {
 
 	return isCertInKeychainCGo(buffer, size) && isCertTrustedCGo(buffer, size)
 }
+
+func certificateInstallStatus(certPEM []byte) (present, trusted bool, err error) {
+	installed := isCertInstalled(certPEM)
+	return installed, installed, nil
+}

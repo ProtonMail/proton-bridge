@@ -498,10 +498,11 @@ func (x *AddLogEntryRequest) GetMessage() string {
 //
 // **********************************************************
 type GuiReadyResponse struct {
-	state            protoimpl.MessageState `protogen:"open.v1"`
-	ShowSplashScreen bool                   `protobuf:"varint,1,opt,name=showSplashScreen,proto3" json:"showSplashScreen,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	state                   protoimpl.MessageState `protogen:"open.v1"`
+	ShowSplashScreen        bool                   `protobuf:"varint,1,opt,name=showSplashScreen,proto3" json:"showSplashScreen,omitempty"`
+	HasCustomTLSCertificate bool                   `protobuf:"varint,2,opt,name=hasCustomTLSCertificate,proto3" json:"hasCustomTLSCertificate,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *GuiReadyResponse) Reset() {
@@ -537,6 +538,13 @@ func (*GuiReadyResponse) Descriptor() ([]byte, []int) {
 func (x *GuiReadyResponse) GetShowSplashScreen() bool {
 	if x != nil {
 		return x.ShowSplashScreen
+	}
+	return false
+}
+
+func (x *GuiReadyResponse) GetHasCustomTLSCertificate() bool {
+	if x != nil {
+		return x.HasCustomTLSCertificate
 	}
 	return false
 }
@@ -5031,6 +5039,58 @@ func (x *GenericErrorEvent) GetCode() ErrorCode {
 	return ErrorCode_UNKNOWN_ERROR
 }
 
+type WindowsCertificateMigration struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	ShowBanner       bool                   `protobuf:"varint,1,opt,name=showBanner,proto3" json:"showBanner,omitempty"`
+	ShowNotification bool                   `protobuf:"varint,2,opt,name=showNotification,proto3" json:"showNotification,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *WindowsCertificateMigration) Reset() {
+	*x = WindowsCertificateMigration{}
+	mi := &file_bridge_proto_msgTypes[77]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WindowsCertificateMigration) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WindowsCertificateMigration) ProtoMessage() {}
+
+func (x *WindowsCertificateMigration) ProtoReflect() protoreflect.Message {
+	mi := &file_bridge_proto_msgTypes[77]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WindowsCertificateMigration.ProtoReflect.Descriptor instead.
+func (*WindowsCertificateMigration) Descriptor() ([]byte, []int) {
+	return file_bridge_proto_rawDescGZIP(), []int{77}
+}
+
+func (x *WindowsCertificateMigration) GetShowBanner() bool {
+	if x != nil {
+		return x.ShowBanner
+	}
+	return false
+}
+
+func (x *WindowsCertificateMigration) GetShowNotification() bool {
+	if x != nil {
+		return x.ShowNotification
+	}
+	return false
+}
+
 var File_bridge_proto protoreflect.FileDescriptor
 
 const file_bridge_proto_rawDesc = "" +
@@ -5039,9 +5099,10 @@ const file_bridge_proto_rawDesc = "" +
 	"\x12AddLogEntryRequest\x12$\n" +
 	"\x05level\x18\x01 \x01(\x0e2\x0e.grpc.LogLevelR\x05level\x12\x18\n" +
 	"\apackage\x18\x02 \x01(\tR\apackage\x12\x18\n" +
-	"\amessage\x18\x03 \x01(\tR\amessage\">\n" +
+	"\amessage\x18\x03 \x01(\tR\amessage\"x\n" +
 	"\x10GuiReadyResponse\x12*\n" +
-	"\x10showSplashScreen\x18\x01 \x01(\bR\x10showSplashScreen\"\xde\x01\n" +
+	"\x10showSplashScreen\x18\x01 \x01(\bR\x10showSplashScreen\x128\n" +
+	"\x17hasCustomTLSCertificate\x18\x02 \x01(\bR\x17hasCustomTLSCertificate\"\xde\x01\n" +
 	"\x10ReportBugRequest\x12\x16\n" +
 	"\x06osType\x18\x01 \x01(\tR\x06osType\x12\x1c\n" +
 	"\tosVersion\x18\x02 \x01(\tR\tosVersion\x12\x14\n" +
@@ -5274,7 +5335,12 @@ const file_bridge_proto_rawDesc = "" +
 	"\x04body\x18\x03 \x01(\tR\x04body\x12\x16\n" +
 	"\x06userID\x18\x04 \x01(\tR\x06userID\"8\n" +
 	"\x11GenericErrorEvent\x12#\n" +
-	"\x04code\x18\x01 \x01(\x0e2\x0f.grpc.ErrorCodeR\x04code*q\n" +
+	"\x04code\x18\x01 \x01(\x0e2\x0f.grpc.ErrorCodeR\x04code\"i\n" +
+	"\x1bWindowsCertificateMigration\x12\x1e\n" +
+	"\n" +
+	"showBanner\x18\x01 \x01(\bR\n" +
+	"showBanner\x12*\n" +
+	"\x10showNotification\x18\x02 \x01(\bR\x10showNotification*q\n" +
 	"\bLogLevel\x12\r\n" +
 	"\tLOG_PANIC\x10\x00\x12\r\n" +
 	"\tLOG_FATAL\x10\x01\x12\r\n" +
@@ -5319,7 +5385,7 @@ const file_bridge_proto_rawDesc = "" +
 	"\tErrorCode\x12\x11\n" +
 	"\rUNKNOWN_ERROR\x10\x00\x12\x19\n" +
 	"\x15TLS_CERT_EXPORT_ERROR\x10\x01\x12\x18\n" +
-	"\x14TLS_KEY_EXPORT_ERROR\x10\x022\xbd\"\n" +
+	"\x14TLS_KEY_EXPORT_ERROR\x10\x022\xf0#\n" +
 	"\x06Bridge\x12I\n" +
 	"\vCheckTokens\x12\x1c.google.protobuf.StringValue\x1a\x1c.google.protobuf.StringValue\x12?\n" +
 	"\vAddLogEntry\x12\x18.grpc.AddLogEntryRequest\x1a\x16.google.protobuf.Empty\x12:\n" +
@@ -5388,7 +5454,9 @@ const file_bridge_proto_rawDesc = "" +
 	"\x15ExportTLSCertificates\x12\x1c.google.protobuf.StringValue\x1a\x16.google.protobuf.Empty\x12?\n" +
 	"\x0eRunEventStream\x12\x18.grpc.EventStreamRequest\x1a\x11.grpc.StreamEvent0\x01\x12A\n" +
 	"\x0fStopEventStream\x12\x16.google.protobuf.Empty\x1a\x16.google.protobuf.Empty\x12?\n" +
-	"\rTriggerRepair\x12\x16.google.protobuf.Empty\x1a\x16.google.protobuf.EmptyB6Z4github.com/ProtonMail/proton-bridge/v3/internal/grpcb\x06proto3"
+	"\rTriggerRepair\x12\x16.google.protobuf.Empty\x1a\x16.google.protobuf.Empty\x12[\n" +
+	"\x1eGetWindowsCertificateMigration\x12\x16.google.protobuf.Empty\x1a!.grpc.WindowsCertificateMigration\x12T\n" +
+	"\"DismissWindowsCertificateMigration\x12\x16.google.protobuf.Empty\x1a\x16.google.protobuf.EmptyB6Z4github.com/ProtonMail/proton-bridge/v3/internal/grpcb\x06proto3"
 
 var (
 	file_bridge_proto_rawDescOnce sync.Once
@@ -5403,7 +5471,7 @@ func file_bridge_proto_rawDescGZIP() []byte {
 }
 
 var file_bridge_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
-var file_bridge_proto_msgTypes = make([]protoimpl.MessageInfo, 77)
+var file_bridge_proto_msgTypes = make([]protoimpl.MessageInfo, 78)
 var file_bridge_proto_goTypes = []any{
 	(LogLevel)(0),                                 // 0: grpc.LogLevel
 	(UserState)(0),                                // 1: grpc.UserState
@@ -5489,10 +5557,11 @@ var file_bridge_proto_goTypes = []any{
 	(*SyncProgressEvent)(nil),                     // 81: grpc.SyncProgressEvent
 	(*UserNotificationEvent)(nil),                 // 82: grpc.UserNotificationEvent
 	(*GenericErrorEvent)(nil),                     // 83: grpc.GenericErrorEvent
-	(*wrapperspb.StringValue)(nil),                // 84: google.protobuf.StringValue
-	(*emptypb.Empty)(nil),                         // 85: google.protobuf.Empty
-	(*wrapperspb.BoolValue)(nil),                  // 86: google.protobuf.BoolValue
-	(*wrapperspb.Int32Value)(nil),                 // 87: google.protobuf.Int32Value
+	(*WindowsCertificateMigration)(nil),           // 84: grpc.WindowsCertificateMigration
+	(*wrapperspb.StringValue)(nil),                // 85: google.protobuf.StringValue
+	(*emptypb.Empty)(nil),                         // 86: google.protobuf.Empty
+	(*wrapperspb.BoolValue)(nil),                  // 87: google.protobuf.BoolValue
+	(*wrapperspb.Int32Value)(nil),                 // 88: google.protobuf.Int32Value
 }
 var file_bridge_proto_depIdxs = []int32{
 	0,   // 0: grpc.AddLogEntryRequest.level:type_name -> grpc.LogLevel
@@ -5569,134 +5638,138 @@ var file_bridge_proto_depIdxs = []int32{
 	80,  // 71: grpc.UserEvent.syncFinishedEvent:type_name -> grpc.SyncFinishedEvent
 	81,  // 72: grpc.UserEvent.syncProgressEvent:type_name -> grpc.SyncProgressEvent
 	6,   // 73: grpc.GenericErrorEvent.code:type_name -> grpc.ErrorCode
-	84,  // 74: grpc.Bridge.CheckTokens:input_type -> google.protobuf.StringValue
+	85,  // 74: grpc.Bridge.CheckTokens:input_type -> google.protobuf.StringValue
 	7,   // 75: grpc.Bridge.AddLogEntry:input_type -> grpc.AddLogEntryRequest
-	85,  // 76: grpc.Bridge.GuiReady:input_type -> google.protobuf.Empty
-	85,  // 77: grpc.Bridge.Quit:input_type -> google.protobuf.Empty
-	85,  // 78: grpc.Bridge.Restart:input_type -> google.protobuf.Empty
-	85,  // 79: grpc.Bridge.ShowOnStartup:input_type -> google.protobuf.Empty
-	86,  // 80: grpc.Bridge.SetIsAutostartOn:input_type -> google.protobuf.BoolValue
-	85,  // 81: grpc.Bridge.IsAutostartOn:input_type -> google.protobuf.Empty
-	86,  // 82: grpc.Bridge.SetIsBetaEnabled:input_type -> google.protobuf.BoolValue
-	85,  // 83: grpc.Bridge.IsBetaEnabled:input_type -> google.protobuf.Empty
-	86,  // 84: grpc.Bridge.SetIsAllMailVisible:input_type -> google.protobuf.BoolValue
-	85,  // 85: grpc.Bridge.IsAllMailVisible:input_type -> google.protobuf.Empty
-	86,  // 86: grpc.Bridge.SetIsTelemetryDisabled:input_type -> google.protobuf.BoolValue
-	85,  // 87: grpc.Bridge.IsTelemetryDisabled:input_type -> google.protobuf.Empty
-	85,  // 88: grpc.Bridge.GoOs:input_type -> google.protobuf.Empty
-	85,  // 89: grpc.Bridge.TriggerReset:input_type -> google.protobuf.Empty
-	85,  // 90: grpc.Bridge.Version:input_type -> google.protobuf.Empty
-	85,  // 91: grpc.Bridge.LogsPath:input_type -> google.protobuf.Empty
-	85,  // 92: grpc.Bridge.LicensePath:input_type -> google.protobuf.Empty
-	85,  // 93: grpc.Bridge.ReleaseNotesPageLink:input_type -> google.protobuf.Empty
-	85,  // 94: grpc.Bridge.DependencyLicensesLink:input_type -> google.protobuf.Empty
-	85,  // 95: grpc.Bridge.LandingPageLink:input_type -> google.protobuf.Empty
-	84,  // 96: grpc.Bridge.SetColorSchemeName:input_type -> google.protobuf.StringValue
-	85,  // 97: grpc.Bridge.ColorSchemeName:input_type -> google.protobuf.Empty
-	85,  // 98: grpc.Bridge.CurrentEmailClient:input_type -> google.protobuf.Empty
+	86,  // 76: grpc.Bridge.GuiReady:input_type -> google.protobuf.Empty
+	86,  // 77: grpc.Bridge.Quit:input_type -> google.protobuf.Empty
+	86,  // 78: grpc.Bridge.Restart:input_type -> google.protobuf.Empty
+	86,  // 79: grpc.Bridge.ShowOnStartup:input_type -> google.protobuf.Empty
+	87,  // 80: grpc.Bridge.SetIsAutostartOn:input_type -> google.protobuf.BoolValue
+	86,  // 81: grpc.Bridge.IsAutostartOn:input_type -> google.protobuf.Empty
+	87,  // 82: grpc.Bridge.SetIsBetaEnabled:input_type -> google.protobuf.BoolValue
+	86,  // 83: grpc.Bridge.IsBetaEnabled:input_type -> google.protobuf.Empty
+	87,  // 84: grpc.Bridge.SetIsAllMailVisible:input_type -> google.protobuf.BoolValue
+	86,  // 85: grpc.Bridge.IsAllMailVisible:input_type -> google.protobuf.Empty
+	87,  // 86: grpc.Bridge.SetIsTelemetryDisabled:input_type -> google.protobuf.BoolValue
+	86,  // 87: grpc.Bridge.IsTelemetryDisabled:input_type -> google.protobuf.Empty
+	86,  // 88: grpc.Bridge.GoOs:input_type -> google.protobuf.Empty
+	86,  // 89: grpc.Bridge.TriggerReset:input_type -> google.protobuf.Empty
+	86,  // 90: grpc.Bridge.Version:input_type -> google.protobuf.Empty
+	86,  // 91: grpc.Bridge.LogsPath:input_type -> google.protobuf.Empty
+	86,  // 92: grpc.Bridge.LicensePath:input_type -> google.protobuf.Empty
+	86,  // 93: grpc.Bridge.ReleaseNotesPageLink:input_type -> google.protobuf.Empty
+	86,  // 94: grpc.Bridge.DependencyLicensesLink:input_type -> google.protobuf.Empty
+	86,  // 95: grpc.Bridge.LandingPageLink:input_type -> google.protobuf.Empty
+	85,  // 96: grpc.Bridge.SetColorSchemeName:input_type -> google.protobuf.StringValue
+	86,  // 97: grpc.Bridge.ColorSchemeName:input_type -> google.protobuf.Empty
+	86,  // 98: grpc.Bridge.CurrentEmailClient:input_type -> google.protobuf.Empty
 	9,   // 99: grpc.Bridge.ReportBug:input_type -> grpc.ReportBugRequest
-	84,  // 100: grpc.Bridge.ForceLauncher:input_type -> google.protobuf.StringValue
-	84,  // 101: grpc.Bridge.SetMainExecutable:input_type -> google.protobuf.StringValue
-	84,  // 102: grpc.Bridge.RequestKnowledgeBaseSuggestions:input_type -> google.protobuf.StringValue
+	85,  // 100: grpc.Bridge.ForceLauncher:input_type -> google.protobuf.StringValue
+	85,  // 101: grpc.Bridge.SetMainExecutable:input_type -> google.protobuf.StringValue
+	85,  // 102: grpc.Bridge.RequestKnowledgeBaseSuggestions:input_type -> google.protobuf.StringValue
 	10,  // 103: grpc.Bridge.Login:input_type -> grpc.LoginRequest
 	10,  // 104: grpc.Bridge.Login2FA:input_type -> grpc.LoginRequest
 	10,  // 105: grpc.Bridge.LoginFido:input_type -> grpc.LoginRequest
 	10,  // 106: grpc.Bridge.Login2Passwords:input_type -> grpc.LoginRequest
 	11,  // 107: grpc.Bridge.LoginAbort:input_type -> grpc.LoginAbortRequest
 	11,  // 108: grpc.Bridge.FidoAssertionAbort:input_type -> grpc.LoginAbortRequest
-	85,  // 109: grpc.Bridge.CheckUpdate:input_type -> google.protobuf.Empty
-	85,  // 110: grpc.Bridge.InstallUpdate:input_type -> google.protobuf.Empty
-	86,  // 111: grpc.Bridge.SetIsAutomaticUpdateOn:input_type -> google.protobuf.BoolValue
-	85,  // 112: grpc.Bridge.IsAutomaticUpdateOn:input_type -> google.protobuf.Empty
-	85,  // 113: grpc.Bridge.DiskCachePath:input_type -> google.protobuf.Empty
-	84,  // 114: grpc.Bridge.SetDiskCachePath:input_type -> google.protobuf.StringValue
-	86,  // 115: grpc.Bridge.SetIsDoHEnabled:input_type -> google.protobuf.BoolValue
-	85,  // 116: grpc.Bridge.IsDoHEnabled:input_type -> google.protobuf.Empty
-	85,  // 117: grpc.Bridge.MailServerSettings:input_type -> google.protobuf.Empty
+	86,  // 109: grpc.Bridge.CheckUpdate:input_type -> google.protobuf.Empty
+	86,  // 110: grpc.Bridge.InstallUpdate:input_type -> google.protobuf.Empty
+	87,  // 111: grpc.Bridge.SetIsAutomaticUpdateOn:input_type -> google.protobuf.BoolValue
+	86,  // 112: grpc.Bridge.IsAutomaticUpdateOn:input_type -> google.protobuf.Empty
+	86,  // 113: grpc.Bridge.DiskCachePath:input_type -> google.protobuf.Empty
+	85,  // 114: grpc.Bridge.SetDiskCachePath:input_type -> google.protobuf.StringValue
+	87,  // 115: grpc.Bridge.SetIsDoHEnabled:input_type -> google.protobuf.BoolValue
+	86,  // 116: grpc.Bridge.IsDoHEnabled:input_type -> google.protobuf.Empty
+	86,  // 117: grpc.Bridge.MailServerSettings:input_type -> google.protobuf.Empty
 	12,  // 118: grpc.Bridge.SetMailServerSettings:input_type -> grpc.ImapSmtpSettings
-	85,  // 119: grpc.Bridge.Hostname:input_type -> google.protobuf.Empty
-	87,  // 120: grpc.Bridge.IsPortFree:input_type -> google.protobuf.Int32Value
-	85,  // 121: grpc.Bridge.AvailableKeychains:input_type -> google.protobuf.Empty
-	84,  // 122: grpc.Bridge.SetCurrentKeychain:input_type -> google.protobuf.StringValue
-	85,  // 123: grpc.Bridge.CurrentKeychain:input_type -> google.protobuf.Empty
-	85,  // 124: grpc.Bridge.GetUserList:input_type -> google.protobuf.Empty
-	84,  // 125: grpc.Bridge.GetUser:input_type -> google.protobuf.StringValue
+	86,  // 119: grpc.Bridge.Hostname:input_type -> google.protobuf.Empty
+	88,  // 120: grpc.Bridge.IsPortFree:input_type -> google.protobuf.Int32Value
+	86,  // 121: grpc.Bridge.AvailableKeychains:input_type -> google.protobuf.Empty
+	85,  // 122: grpc.Bridge.SetCurrentKeychain:input_type -> google.protobuf.StringValue
+	86,  // 123: grpc.Bridge.CurrentKeychain:input_type -> google.protobuf.Empty
+	86,  // 124: grpc.Bridge.GetUserList:input_type -> google.protobuf.Empty
+	85,  // 125: grpc.Bridge.GetUser:input_type -> google.protobuf.StringValue
 	15,  // 126: grpc.Bridge.SetUserSplitMode:input_type -> grpc.UserSplitModeRequest
 	16,  // 127: grpc.Bridge.SendBadEventUserFeedback:input_type -> grpc.UserBadEventFeedbackRequest
-	84,  // 128: grpc.Bridge.LogoutUser:input_type -> google.protobuf.StringValue
-	84,  // 129: grpc.Bridge.RemoveUser:input_type -> google.protobuf.StringValue
+	85,  // 128: grpc.Bridge.LogoutUser:input_type -> google.protobuf.StringValue
+	85,  // 129: grpc.Bridge.RemoveUser:input_type -> google.protobuf.StringValue
 	18,  // 130: grpc.Bridge.ConfigureUserAppleMail:input_type -> grpc.ConfigureAppleMailRequest
-	85,  // 131: grpc.Bridge.IsTLSCertificateInstalled:input_type -> google.protobuf.Empty
-	85,  // 132: grpc.Bridge.InstallTLSCertificate:input_type -> google.protobuf.Empty
-	84,  // 133: grpc.Bridge.ExportTLSCertificates:input_type -> google.protobuf.StringValue
+	86,  // 131: grpc.Bridge.IsTLSCertificateInstalled:input_type -> google.protobuf.Empty
+	86,  // 132: grpc.Bridge.InstallTLSCertificate:input_type -> google.protobuf.Empty
+	85,  // 133: grpc.Bridge.ExportTLSCertificates:input_type -> google.protobuf.StringValue
 	19,  // 134: grpc.Bridge.RunEventStream:input_type -> grpc.EventStreamRequest
-	85,  // 135: grpc.Bridge.StopEventStream:input_type -> google.protobuf.Empty
-	85,  // 136: grpc.Bridge.TriggerRepair:input_type -> google.protobuf.Empty
-	84,  // 137: grpc.Bridge.CheckTokens:output_type -> google.protobuf.StringValue
-	85,  // 138: grpc.Bridge.AddLogEntry:output_type -> google.protobuf.Empty
-	8,   // 139: grpc.Bridge.GuiReady:output_type -> grpc.GuiReadyResponse
-	85,  // 140: grpc.Bridge.Quit:output_type -> google.protobuf.Empty
-	85,  // 141: grpc.Bridge.Restart:output_type -> google.protobuf.Empty
-	86,  // 142: grpc.Bridge.ShowOnStartup:output_type -> google.protobuf.BoolValue
-	85,  // 143: grpc.Bridge.SetIsAutostartOn:output_type -> google.protobuf.Empty
-	86,  // 144: grpc.Bridge.IsAutostartOn:output_type -> google.protobuf.BoolValue
-	85,  // 145: grpc.Bridge.SetIsBetaEnabled:output_type -> google.protobuf.Empty
-	86,  // 146: grpc.Bridge.IsBetaEnabled:output_type -> google.protobuf.BoolValue
-	85,  // 147: grpc.Bridge.SetIsAllMailVisible:output_type -> google.protobuf.Empty
-	86,  // 148: grpc.Bridge.IsAllMailVisible:output_type -> google.protobuf.BoolValue
-	85,  // 149: grpc.Bridge.SetIsTelemetryDisabled:output_type -> google.protobuf.Empty
-	86,  // 150: grpc.Bridge.IsTelemetryDisabled:output_type -> google.protobuf.BoolValue
-	84,  // 151: grpc.Bridge.GoOs:output_type -> google.protobuf.StringValue
-	85,  // 152: grpc.Bridge.TriggerReset:output_type -> google.protobuf.Empty
-	84,  // 153: grpc.Bridge.Version:output_type -> google.protobuf.StringValue
-	84,  // 154: grpc.Bridge.LogsPath:output_type -> google.protobuf.StringValue
-	84,  // 155: grpc.Bridge.LicensePath:output_type -> google.protobuf.StringValue
-	84,  // 156: grpc.Bridge.ReleaseNotesPageLink:output_type -> google.protobuf.StringValue
-	84,  // 157: grpc.Bridge.DependencyLicensesLink:output_type -> google.protobuf.StringValue
-	84,  // 158: grpc.Bridge.LandingPageLink:output_type -> google.protobuf.StringValue
-	85,  // 159: grpc.Bridge.SetColorSchemeName:output_type -> google.protobuf.Empty
-	84,  // 160: grpc.Bridge.ColorSchemeName:output_type -> google.protobuf.StringValue
-	84,  // 161: grpc.Bridge.CurrentEmailClient:output_type -> google.protobuf.StringValue
-	85,  // 162: grpc.Bridge.ReportBug:output_type -> google.protobuf.Empty
-	85,  // 163: grpc.Bridge.ForceLauncher:output_type -> google.protobuf.Empty
-	85,  // 164: grpc.Bridge.SetMainExecutable:output_type -> google.protobuf.Empty
-	85,  // 165: grpc.Bridge.RequestKnowledgeBaseSuggestions:output_type -> google.protobuf.Empty
-	85,  // 166: grpc.Bridge.Login:output_type -> google.protobuf.Empty
-	85,  // 167: grpc.Bridge.Login2FA:output_type -> google.protobuf.Empty
-	85,  // 168: grpc.Bridge.LoginFido:output_type -> google.protobuf.Empty
-	85,  // 169: grpc.Bridge.Login2Passwords:output_type -> google.protobuf.Empty
-	85,  // 170: grpc.Bridge.LoginAbort:output_type -> google.protobuf.Empty
-	85,  // 171: grpc.Bridge.FidoAssertionAbort:output_type -> google.protobuf.Empty
-	85,  // 172: grpc.Bridge.CheckUpdate:output_type -> google.protobuf.Empty
-	85,  // 173: grpc.Bridge.InstallUpdate:output_type -> google.protobuf.Empty
-	85,  // 174: grpc.Bridge.SetIsAutomaticUpdateOn:output_type -> google.protobuf.Empty
-	86,  // 175: grpc.Bridge.IsAutomaticUpdateOn:output_type -> google.protobuf.BoolValue
-	84,  // 176: grpc.Bridge.DiskCachePath:output_type -> google.protobuf.StringValue
-	85,  // 177: grpc.Bridge.SetDiskCachePath:output_type -> google.protobuf.Empty
-	85,  // 178: grpc.Bridge.SetIsDoHEnabled:output_type -> google.protobuf.Empty
-	86,  // 179: grpc.Bridge.IsDoHEnabled:output_type -> google.protobuf.BoolValue
-	12,  // 180: grpc.Bridge.MailServerSettings:output_type -> grpc.ImapSmtpSettings
-	85,  // 181: grpc.Bridge.SetMailServerSettings:output_type -> google.protobuf.Empty
-	84,  // 182: grpc.Bridge.Hostname:output_type -> google.protobuf.StringValue
-	86,  // 183: grpc.Bridge.IsPortFree:output_type -> google.protobuf.BoolValue
-	13,  // 184: grpc.Bridge.AvailableKeychains:output_type -> grpc.AvailableKeychainsResponse
-	85,  // 185: grpc.Bridge.SetCurrentKeychain:output_type -> google.protobuf.Empty
-	84,  // 186: grpc.Bridge.CurrentKeychain:output_type -> google.protobuf.StringValue
-	17,  // 187: grpc.Bridge.GetUserList:output_type -> grpc.UserListResponse
-	14,  // 188: grpc.Bridge.GetUser:output_type -> grpc.User
-	85,  // 189: grpc.Bridge.SetUserSplitMode:output_type -> google.protobuf.Empty
-	85,  // 190: grpc.Bridge.SendBadEventUserFeedback:output_type -> google.protobuf.Empty
-	85,  // 191: grpc.Bridge.LogoutUser:output_type -> google.protobuf.Empty
-	85,  // 192: grpc.Bridge.RemoveUser:output_type -> google.protobuf.Empty
-	85,  // 193: grpc.Bridge.ConfigureUserAppleMail:output_type -> google.protobuf.Empty
-	86,  // 194: grpc.Bridge.IsTLSCertificateInstalled:output_type -> google.protobuf.BoolValue
-	85,  // 195: grpc.Bridge.InstallTLSCertificate:output_type -> google.protobuf.Empty
-	85,  // 196: grpc.Bridge.ExportTLSCertificates:output_type -> google.protobuf.Empty
-	20,  // 197: grpc.Bridge.RunEventStream:output_type -> grpc.StreamEvent
-	85,  // 198: grpc.Bridge.StopEventStream:output_type -> google.protobuf.Empty
-	85,  // 199: grpc.Bridge.TriggerRepair:output_type -> google.protobuf.Empty
-	137, // [137:200] is the sub-list for method output_type
-	74,  // [74:137] is the sub-list for method input_type
+	86,  // 135: grpc.Bridge.StopEventStream:input_type -> google.protobuf.Empty
+	86,  // 136: grpc.Bridge.TriggerRepair:input_type -> google.protobuf.Empty
+	86,  // 137: grpc.Bridge.GetWindowsCertificateMigration:input_type -> google.protobuf.Empty
+	86,  // 138: grpc.Bridge.DismissWindowsCertificateMigration:input_type -> google.protobuf.Empty
+	85,  // 139: grpc.Bridge.CheckTokens:output_type -> google.protobuf.StringValue
+	86,  // 140: grpc.Bridge.AddLogEntry:output_type -> google.protobuf.Empty
+	8,   // 141: grpc.Bridge.GuiReady:output_type -> grpc.GuiReadyResponse
+	86,  // 142: grpc.Bridge.Quit:output_type -> google.protobuf.Empty
+	86,  // 143: grpc.Bridge.Restart:output_type -> google.protobuf.Empty
+	87,  // 144: grpc.Bridge.ShowOnStartup:output_type -> google.protobuf.BoolValue
+	86,  // 145: grpc.Bridge.SetIsAutostartOn:output_type -> google.protobuf.Empty
+	87,  // 146: grpc.Bridge.IsAutostartOn:output_type -> google.protobuf.BoolValue
+	86,  // 147: grpc.Bridge.SetIsBetaEnabled:output_type -> google.protobuf.Empty
+	87,  // 148: grpc.Bridge.IsBetaEnabled:output_type -> google.protobuf.BoolValue
+	86,  // 149: grpc.Bridge.SetIsAllMailVisible:output_type -> google.protobuf.Empty
+	87,  // 150: grpc.Bridge.IsAllMailVisible:output_type -> google.protobuf.BoolValue
+	86,  // 151: grpc.Bridge.SetIsTelemetryDisabled:output_type -> google.protobuf.Empty
+	87,  // 152: grpc.Bridge.IsTelemetryDisabled:output_type -> google.protobuf.BoolValue
+	85,  // 153: grpc.Bridge.GoOs:output_type -> google.protobuf.StringValue
+	86,  // 154: grpc.Bridge.TriggerReset:output_type -> google.protobuf.Empty
+	85,  // 155: grpc.Bridge.Version:output_type -> google.protobuf.StringValue
+	85,  // 156: grpc.Bridge.LogsPath:output_type -> google.protobuf.StringValue
+	85,  // 157: grpc.Bridge.LicensePath:output_type -> google.protobuf.StringValue
+	85,  // 158: grpc.Bridge.ReleaseNotesPageLink:output_type -> google.protobuf.StringValue
+	85,  // 159: grpc.Bridge.DependencyLicensesLink:output_type -> google.protobuf.StringValue
+	85,  // 160: grpc.Bridge.LandingPageLink:output_type -> google.protobuf.StringValue
+	86,  // 161: grpc.Bridge.SetColorSchemeName:output_type -> google.protobuf.Empty
+	85,  // 162: grpc.Bridge.ColorSchemeName:output_type -> google.protobuf.StringValue
+	85,  // 163: grpc.Bridge.CurrentEmailClient:output_type -> google.protobuf.StringValue
+	86,  // 164: grpc.Bridge.ReportBug:output_type -> google.protobuf.Empty
+	86,  // 165: grpc.Bridge.ForceLauncher:output_type -> google.protobuf.Empty
+	86,  // 166: grpc.Bridge.SetMainExecutable:output_type -> google.protobuf.Empty
+	86,  // 167: grpc.Bridge.RequestKnowledgeBaseSuggestions:output_type -> google.protobuf.Empty
+	86,  // 168: grpc.Bridge.Login:output_type -> google.protobuf.Empty
+	86,  // 169: grpc.Bridge.Login2FA:output_type -> google.protobuf.Empty
+	86,  // 170: grpc.Bridge.LoginFido:output_type -> google.protobuf.Empty
+	86,  // 171: grpc.Bridge.Login2Passwords:output_type -> google.protobuf.Empty
+	86,  // 172: grpc.Bridge.LoginAbort:output_type -> google.protobuf.Empty
+	86,  // 173: grpc.Bridge.FidoAssertionAbort:output_type -> google.protobuf.Empty
+	86,  // 174: grpc.Bridge.CheckUpdate:output_type -> google.protobuf.Empty
+	86,  // 175: grpc.Bridge.InstallUpdate:output_type -> google.protobuf.Empty
+	86,  // 176: grpc.Bridge.SetIsAutomaticUpdateOn:output_type -> google.protobuf.Empty
+	87,  // 177: grpc.Bridge.IsAutomaticUpdateOn:output_type -> google.protobuf.BoolValue
+	85,  // 178: grpc.Bridge.DiskCachePath:output_type -> google.protobuf.StringValue
+	86,  // 179: grpc.Bridge.SetDiskCachePath:output_type -> google.protobuf.Empty
+	86,  // 180: grpc.Bridge.SetIsDoHEnabled:output_type -> google.protobuf.Empty
+	87,  // 181: grpc.Bridge.IsDoHEnabled:output_type -> google.protobuf.BoolValue
+	12,  // 182: grpc.Bridge.MailServerSettings:output_type -> grpc.ImapSmtpSettings
+	86,  // 183: grpc.Bridge.SetMailServerSettings:output_type -> google.protobuf.Empty
+	85,  // 184: grpc.Bridge.Hostname:output_type -> google.protobuf.StringValue
+	87,  // 185: grpc.Bridge.IsPortFree:output_type -> google.protobuf.BoolValue
+	13,  // 186: grpc.Bridge.AvailableKeychains:output_type -> grpc.AvailableKeychainsResponse
+	86,  // 187: grpc.Bridge.SetCurrentKeychain:output_type -> google.protobuf.Empty
+	85,  // 188: grpc.Bridge.CurrentKeychain:output_type -> google.protobuf.StringValue
+	17,  // 189: grpc.Bridge.GetUserList:output_type -> grpc.UserListResponse
+	14,  // 190: grpc.Bridge.GetUser:output_type -> grpc.User
+	86,  // 191: grpc.Bridge.SetUserSplitMode:output_type -> google.protobuf.Empty
+	86,  // 192: grpc.Bridge.SendBadEventUserFeedback:output_type -> google.protobuf.Empty
+	86,  // 193: grpc.Bridge.LogoutUser:output_type -> google.protobuf.Empty
+	86,  // 194: grpc.Bridge.RemoveUser:output_type -> google.protobuf.Empty
+	86,  // 195: grpc.Bridge.ConfigureUserAppleMail:output_type -> google.protobuf.Empty
+	87,  // 196: grpc.Bridge.IsTLSCertificateInstalled:output_type -> google.protobuf.BoolValue
+	86,  // 197: grpc.Bridge.InstallTLSCertificate:output_type -> google.protobuf.Empty
+	86,  // 198: grpc.Bridge.ExportTLSCertificates:output_type -> google.protobuf.Empty
+	20,  // 199: grpc.Bridge.RunEventStream:output_type -> grpc.StreamEvent
+	86,  // 200: grpc.Bridge.StopEventStream:output_type -> google.protobuf.Empty
+	86,  // 201: grpc.Bridge.TriggerRepair:output_type -> google.protobuf.Empty
+	84,  // 202: grpc.Bridge.GetWindowsCertificateMigration:output_type -> grpc.WindowsCertificateMigration
+	86,  // 203: grpc.Bridge.DismissWindowsCertificateMigration:output_type -> google.protobuf.Empty
+	139, // [139:204] is the sub-list for method output_type
+	74,  // [74:139] is the sub-list for method input_type
 	74,  // [74:74] is the sub-list for extension type_name
 	74,  // [74:74] is the sub-list for extension extendee
 	0,   // [0:74] is the sub-list for field type_name
@@ -5796,7 +5869,7 @@ func file_bridge_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_bridge_proto_rawDesc), len(file_bridge_proto_rawDesc)),
 			NumEnums:      7,
-			NumMessages:   77,
+			NumMessages:   78,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

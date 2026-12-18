@@ -24,6 +24,7 @@ ApplicationWindow {
     id: root
 
     property var notifications
+    readonly property bool setupActive: contentLayout.currentIndex === 1
 
     function layoutForUserCount(userCount) {
         if (userCount === 0) {

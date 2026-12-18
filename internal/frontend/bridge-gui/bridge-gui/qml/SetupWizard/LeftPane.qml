@@ -41,6 +41,8 @@ Item {
             linkLabel1.setCallback(function () {
                 Backend.openExternalLink("https://proton.me/support/apple-mail-certificate");
             }, qsTr("Why is this certificate needed?"), true);
+        } else if (Backend.goos === "windows") {
+            descriptionLabel.text = qsTr("This certificate lets Windows verify the connection between your email client and Bridge.");
         } else {
             descriptionLabel.text = qsTr("In order for Outlook to work, Bridge needs to install a certificate in your keychain.");
             linkLabel1.setCallback(function () {

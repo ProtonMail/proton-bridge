@@ -26,6 +26,7 @@ import (
 
 	"github.com/ProtonMail/gluon/async"
 	"github.com/ProtonMail/proton-bridge/v3/internal/bridge"
+	"github.com/ProtonMail/proton-bridge/v3/internal/certs"
 	"github.com/ProtonMail/proton-bridge/v3/internal/constants"
 	"github.com/ProtonMail/proton-bridge/v3/internal/events"
 	"github.com/ProtonMail/proton-bridge/v3/internal/platform"
@@ -165,21 +166,22 @@ func New(
 		Help: "manage the TLS certificate used by Bridge",
 	}
 
-	//goland:noinspection GoBoolExpressions
-	if runtime.GOOS == platform.MACOS {
+	if certs.NewInstaller().OSSupportCertInstall() {
 		certCmd.AddCmd(&ishell.Cmd{
 			Name: "status",
-			Help: "check if the TLS certificate used by Bridge is installed in the OS keychain",
+			Help: "check whether the system trusts the active Bridge TLS certificate",
 			Func: fe.tlsCertStatus,
 		})
 		certCmd.AddCmd(&ishell.Cmd{
 			Name: "install",
-			Help: "install TLS certificate used by Bridge in the OS keychain",
+			Help: "install or repair trust for the Bridge TLS certificate",
 			Func: fe.installTLSCert,
 		})
+	}
+	if runtime.GOOS == platform.MACOS {
 		certCmd.AddCmd(&ishell.Cmd{
 			Name: "uninstall",
-			Help: "uninstall the TLS certificate used by Bridge from the OS keychain",
+			Help: "remove the Bridge TLS certificate from the system trust store",
 			Func: fe.uninstallTLSCert,
 		})
 	}

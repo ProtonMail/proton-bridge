@@ -22,6 +22,7 @@ Item {
 
     property string errorString: ""
     property bool showBugReportLink: false
+    readonly property bool onWindows: Backend.goos === "windows"
     property bool waitingForCert: false
     property var wizard
 
@@ -41,14 +42,22 @@ Item {
         spacing: ProtonStyle.wizard_spacing_large
 
         Connections {
+            enabled: root.waitingForCert
+
+            function onCertificateInstallSuccess() {
+                root.waitingForCert = false;
+                wizard.continueClientSetup();
+            }
             function onCertificateInstallCanceled() {
                 root.waitingForCert = false;
-                root.errorString = qsTr("%1 cannot be configured if you do not install the certificate. Please retry.").arg(wizard.clientName());
+                root.errorString = root.onWindows ? qsTr("You need to install the certificate to continue setup.")
+                                                : qsTr("%1 cannot be configured if you do not install the certificate. Please retry.").arg(wizard.clientName());
                 root.showBugReportLink = false;
             }
             function onCertificateInstallFailed() {
                 root.waitingForCert = false;
-                root.errorString = qsTr("An error occurred while installing the certificate.");
+                root.errorString = root.onWindows ? qsTr("Bridge couldn't install the certificate. Please try again.")
+                                                  : qsTr("An error occurred while installing the certificate.");
                 root.showBugReportLink = true;
             }
 
@@ -64,7 +73,7 @@ Item {
                 Layout.fillWidth: true
                 colorScheme: wizard.colorScheme
                 horizontalAlignment: Text.AlignHCenter
-                text: qsTr("Install the bridge certificate")
+                text: qsTr("Install the Bridge certificate")
                 type: Label.LabelType.Title
                 wrapMode: Text.WordWrap
             }
@@ -74,13 +83,15 @@ Item {
                 color: colorScheme.text_weak
                 colorScheme: wizard.colorScheme
                 horizontalAlignment: Text.AlignHCenter
-                text: qsTr("After clicking on the button below, a system pop-up will ask you for your credentials, please enter your macOS user credentials (not your Proton account’s) and validate.")
+                text: root.onWindows ? qsTr("Windows will ask you to trust the Bridge certificate. Select Yes to allow your email client to connect securely.")
+                      : qsTr("After clicking on the button below, a system pop-up will ask you for your credentials, please enter your macOS user credentials (not your Proton account’s) and validate.")
                 type: Label.LabelType.Body
                 wrapMode: Text.WordWrap
             }
         }
         Image {
             Layout.alignment: Qt.AlignHCenter
+            visible: !root.onWindows
             height: 182
             opacity: root.waitingForCert ? 0.3 : 1.0
             source: "/qml/icons/img-macos-cert-screenshot.png"
@@ -93,7 +104,7 @@ Item {
             Button {
                 Layout.fillWidth: true
                 colorScheme: wizard.colorScheme
-                enabled: !root.waitingForCert
+                enabled: !root.waitingForCert && !Backend.installingCertificate
                 loading: root.waitingForCert
                 text: qsTr("Install the certificate")
 

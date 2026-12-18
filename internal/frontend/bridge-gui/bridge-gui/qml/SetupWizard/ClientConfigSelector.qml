@@ -18,9 +18,27 @@ import QtQuick.Controls
 Item {
     id: root
 
+    property bool certificateLookupFailed: false
     readonly property bool onMacOS: (Backend.goos === "darwin")
     readonly property bool onWindows: (Backend.goos === "windows")
     property var wizard
+
+    function selectClient(client) {
+        wizard.client = client;
+        const requiresTrust = onWindows ? !Backend.hasCustomTLSCertificate
+            : onMacOS && (client === SetupWizard.Client.AppleMail || client === SetupWizard.Client.MicrosoftOutlook);
+        const trusted = !requiresTrust || Backend.tlsCertificateTrust();
+        certificateLookupFailed = trusted !== true && trusted !== false;
+        if (trusted === true)
+            wizard.continueClientSetup();
+        else if (trusted === false)
+            wizard.showCertInstall();
+    }
+
+    onVisibleChanged: {
+        if (visible)
+            certificateLookupFailed = false;
+    }
 
     ColumnLayout {
         anchors.left: parent.left
@@ -45,14 +63,7 @@ Item {
             text: "Apple Mail"
             visible: root.onMacOS
 
-            onClicked: {
-                wizard.client = SetupWizard.Client.AppleMail;
-                if (!Backend.isTLSCertificateInstalled()) {
-                    wizard.showCertInstall();
-                    return
-                }
-                wizard.showAppleMailAutoConfig();
-            }
+            onClicked: root.selectClient(SetupWizard.Client.AppleMail)
         }
         ClientListItem {
             Layout.fillWidth: true
@@ -61,14 +72,7 @@ Item {
             text: "Microsoft Outlook"
             visible: root.onMacOS || root.onWindows
 
-            onClicked: {
-                wizard.client = SetupWizard.Client.MicrosoftOutlook;
-                if (root.onMacOS && !Backend.isTLSCertificateInstalled()) {
-                    wizard.showCertInstall();
-                    return
-                }
-                wizard.showClientParams();
-            }
+            onClicked: root.selectClient(SetupWizard.Client.MicrosoftOutlook)
         }
         ClientListItem {
             Layout.fillWidth: true
@@ -76,10 +80,7 @@ Item {
             iconSource: "/qml/icons/ic-mozilla-thunderbird.svg"
             text: "Mozilla Thunderbird"
 
-            onClicked: {
-                wizard.client = SetupWizard.Client.MozillaThunderbird;
-                wizard.showClientParams();
-            }
+            onClicked: root.selectClient(SetupWizard.Client.MozillaThunderbird)
         }
         ClientListItem {
             Layout.fillWidth: true
@@ -87,10 +88,18 @@ Item {
             iconSource: "/qml/icons/ic-other-mail-clients.svg"
             text: qsTr("Other")
 
-            onClicked: {
-                wizard.client = SetupWizard.Client.Generic;
-                wizard.showClientParams();
-            }
+            onClicked: root.selectClient(SetupWizard.Client.Generic)
+        }
+        Label {
+            Layout.fillWidth: true
+            color: colorScheme.signal_danger
+            colorScheme: wizard.colorScheme
+            horizontalAlignment: Text.AlignHCenter
+            text: root.onWindows ? qsTr("Bridge couldn't check whether Windows trusts the certificate. Please try again.")
+                                 : qsTr("Bridge could not check certificate trust. Try again.")
+            type: Label.LabelType.Body
+            visible: root.certificateLookupFailed
+            wrapMode: Text.WordWrap
         }
         Button {
             Layout.fillWidth: true

@@ -78,7 +78,9 @@ type Bridge struct {
 	identifier identifier.Identifier
 
 	// tlsConfig holds the bridge TLS config used by the IMAP and SMTP servers.
-	tlsConfig *tls.Config
+	tlsConfig         *tls.Config
+	usesCustomTLSCert bool
+	tlsInstallMu      sync.Mutex
 
 	// imapServer is the bridge's IMAP server.
 	imapEventCh chan imapEvents.Event
@@ -253,19 +255,12 @@ func newBridge(
 
 	logIMAPClient, logIMAPServer, logSMTP bool,
 ) (*Bridge, error) {
-	tlsConfig, err := loadTLSConfig(vault)
-	if err != nil {
-		return nil, fmt.Errorf("failed to load TLS config: %w", err)
-	}
-
 	firstStart := vault.GetFirstStart()
-	if err := vault.SetFirstStart(false); err != nil {
-		return nil, fmt.Errorf("failed to save first start indicator: %w", err)
-	}
-
 	lastVersion := vault.GetLastVersion()
-	if err := vault.SetLastVersion(curVersion); err != nil {
-		return nil, fmt.Errorf("failed to save last version indicator: %w", err)
+	startWindowsCertificateMigration := isWindowsCertificateMigrationUpgrade(runtime.GOOS, firstStart, lastVersion, curVersion)
+
+	if err := vault.RecordStartup(curVersion, startWindowsCertificateMigration); err != nil {
+		return nil, fmt.Errorf("failed to save startup settings: %w", err)
 	}
 
 	identifier.SetClientString(vault.GetLastUserAgent())
@@ -289,7 +284,6 @@ func newBridge(
 		proxyCtl:   proxyCtl,
 		identifier: identifier,
 
-		tlsConfig:   tlsConfig,
 		imapEventCh: imapEventCh,
 
 		updater:   updater,
@@ -327,6 +321,10 @@ func newBridge(
 		notificationStore: notifications.NewStore(locator.ProvideNotificationsCachePath),
 
 		getHostVersion: func(host types.Host) string { return host.Info().OS.Version },
+	}
+
+	if err := bridge.initTLS(); err != nil {
+		return nil, fmt.Errorf("failed to load TLS config: %w", err)
 	}
 
 	bridge.serverManager = imapsmtpserver.NewService(context.Background(),
@@ -647,18 +645,6 @@ func (bridge *Bridge) Repair() {
 	}
 
 	wg.Wait()
-}
-
-func loadTLSConfig(vault *vault.Vault) (*tls.Config, error) {
-	cert, err := tls.X509KeyPair(vault.GetBridgeTLSCert())
-	if err != nil {
-		return nil, err
-	}
-
-	return &tls.Config{
-		Certificates: []tls.Certificate{cert},
-		MinVersion:   tls.VersionTLS12,
-	}, nil
 }
 
 func (bridge *Bridge) HasAPIConnection() bool {

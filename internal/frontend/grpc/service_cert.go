@@ -22,6 +22,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 
 	"github.com/ProtonMail/gluon/async"
 	"github.com/ProtonMail/proton-bridge/v3/internal/certs"
@@ -29,14 +30,37 @@ import (
 	"google.golang.org/protobuf/types/known/wrapperspb"
 )
 
+func (s *Service) GetWindowsCertificateMigration(context.Context, *emptypb.Empty) (*WindowsCertificateMigration, error) {
+	defer async.HandlePanic(s.panicHandler)
+
+	showBanner, showNotification := s.bridge.WindowsCertificateMigration()
+	response := &WindowsCertificateMigration{ShowBanner: showBanner}
+
+	if showNotification {
+		s.windowsCertificateReminder.Do(func() {
+			response.ShowNotification = true
+		})
+	}
+
+	return response, nil
+}
+
+func (s *Service) DismissWindowsCertificateMigration(context.Context, *emptypb.Empty) (*emptypb.Empty, error) {
+	defer async.HandlePanic(s.panicHandler)
+
+	return &emptypb.Empty{}, s.bridge.DismissWindowsCertificateMigration()
+}
+
 func (s *Service) IsTLSCertificateInstalled(context.Context, *emptypb.Empty) (*wrapperspb.BoolValue, error) {
 	defer async.HandlePanic(s.panicHandler)
 
 	s.log.Info("IsTLSCertificateInstalled")
 
-	cert, _ := s.bridge.GetBridgeTLSCert()
-
-	return &wrapperspb.BoolValue{Value: certs.NewInstaller().IsCertInstalled(cert)}, nil
+	installed, err := s.bridge.IsTLSCertificateInstalled()
+	if err != nil {
+		return nil, err
+	}
+	return wrapperspb.Bool(installed), nil
 }
 
 func (s *Service) InstallTLSCertificate(context.Context, *emptypb.Empty) (*emptypb.Empty, error) {
@@ -44,15 +68,14 @@ func (s *Service) InstallTLSCertificate(context.Context, *emptypb.Empty) (*empty
 
 	go func() {
 		defer async.HandlePanic(s.panicHandler)
-		cert, _ := s.bridge.GetBridgeTLSCert()
-
-		err := certs.NewInstaller().InstallCert(cert)
+		err := s.bridge.InstallTLSCertificate()
 		switch {
 		case err == nil:
 			_ = s.SendEvent(NewCertInstallSuccessEvent())
 		case errors.Is(err, certs.ErrUserCanceledCertificateInstall):
 			_ = s.SendEvent(NewCertInstallCanceledEvent())
 		default:
+			s.log.WithError(err).Error("Failed to install the Bridge TLS certificate")
 			_ = s.SendEvent(NewCertInstallFailedEvent())
 		}
 	}()
@@ -67,12 +90,17 @@ func (s *Service) ExportTLSCertificates(_ context.Context, folderPath *wrappersp
 		defer async.HandlePanic(s.panicHandler)
 
 		cert, key := s.bridge.GetBridgeTLSCert()
+		certFilename, keyFilename := certs.TLSExportFilenames(runtime.GOOS)
 
-		if err := os.WriteFile(filepath.Join(folderPath.Value, "cert.pem"), cert, 0o600); err != nil {
+		if err := os.WriteFile(filepath.Join(folderPath.Value, certFilename), cert, 0o600); err != nil {
 			_ = s.SendEvent(NewGenericErrorEvent(ErrorCode_TLS_CERT_EXPORT_ERROR))
+			return
 		}
 
-		if err := os.WriteFile(filepath.Join(folderPath.Value, "key.pem"), key, 0o600); err != nil {
+		if keyFilename == "" {
+			return
+		}
+		if err := os.WriteFile(filepath.Join(folderPath.Value, keyFilename), key, 0o600); err != nil {
 			_ = s.SendEvent(NewGenericErrorEvent(ErrorCode_TLS_KEY_EXPORT_ERROR))
 		}
 	}()

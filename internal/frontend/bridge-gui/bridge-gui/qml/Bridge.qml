@@ -20,6 +20,8 @@ import Notifications
 QtObject {
     id: root
 
+    property bool guiReady: false
+
     property MainWindow _mainWindow: MainWindow {
         id: mainWindow
         notifications: root._notifications
@@ -28,6 +30,9 @@ QtObject {
 
         onVisibleChanged: {
             Backend.dockIconVisible = visible;
+
+            if (visible && root.guiReady)
+                Qt.callLater(notifications.refreshWindowsCertificateMigration);
         }
 
         Connections {
@@ -104,5 +109,10 @@ QtObject {
         if (Backend.showOnStartup || Backend.showSplashScreen) {
             mainWindow.showAndRise();
         }
+
+        Qt.callLater(function () {
+            root.guiReady = true;
+            notifications.refreshWindowsCertificateMigration();
+        });
     }
 }

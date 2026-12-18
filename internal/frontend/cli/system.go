@@ -23,11 +23,13 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 
 	"github.com/ProtonMail/proton-bridge/v3/internal/bridge"
 	"github.com/ProtonMail/proton-bridge/v3/internal/certs"
+	"github.com/ProtonMail/proton-bridge/v3/internal/platform"
 	"github.com/ProtonMail/proton-bridge/v3/pkg/ports"
 	"github.com/abiosoft/ishell"
 )
@@ -242,63 +244,94 @@ func (f *frontendCLI) setGluonLocation(c *ishell.Context) {
 }
 
 func (f *frontendCLI) tlsCertStatus(_ *ishell.Context) {
-	cert, _ := f.bridge.GetBridgeTLSCert()
-	installer := certs.NewInstaller()
-	if installer.IsCertInstalled(cert) {
-		f.Println("The Bridge TLS certificate is already installed in the OS keychain.")
+	if runtime.GOOS == platform.WINDOWS && f.bridge.HasCustomTLSCertificate() {
+		f.Println("Windows trust for custom certificates is managed outside Bridge.")
+		return
+	}
+	trusted, err := f.bridge.IsTLSCertificateInstalled()
+	if err != nil {
+		f.printAndLogError(err)
+		return
+	}
+	if trusted {
+		f.Println("The system trusts the active Bridge TLS certificate.")
 	} else {
-		f.Println("The Bridge TLS certificate is not installed in the OS keychain.")
+		f.Println("The system does not trust the active Bridge TLS certificate.")
 	}
 }
 
 func (f *frontendCLI) installTLSCert(_ *ishell.Context) {
-	cert, _ := f.bridge.GetBridgeTLSCert()
-	installer := certs.NewInstaller()
-	if installer.IsCertInstalled(cert) {
-		f.printAndLogError(errors.New("the Bridge TLS certificate is already installed in the OS keychain"))
+	if runtime.GOOS == platform.WINDOWS && f.bridge.HasCustomTLSCertificate() {
+		f.Println("Windows trust for custom certificates is managed outside Bridge.")
 		return
 	}
 
-	f.Println("Please provide your credentials in the system popup dialog in order to continue.")
-	if err := installer.InstallCert(cert); err != nil {
+	trusted, err := f.bridge.IsTLSCertificateInstalled()
+	if err != nil {
 		f.printAndLogError(err)
 		return
 	}
+	if trusted {
+		f.Println("The Bridge TLS certificate is already trusted.")
+		return
+	}
 
-	f.Println("The Bridge TLS certificate was successfully installed in the OS keychain.")
+	if runtime.GOOS == platform.WINDOWS {
+		if !f.yesNoQuestion("Install the Bridge certificate so your email client can connect securely") {
+			return
+		}
+	} else {
+		f.Println("Please provide your credentials in the system popup dialog in order to continue.")
+	}
+
+	err = f.bridge.InstallTLSCertificate()
+	switch {
+	case err == nil:
+		f.Println("The Bridge TLS certificate is installed.")
+	case errors.Is(err, certs.ErrUserCanceledCertificateInstall):
+		f.Println("Certificate installation cancelled.")
+	default:
+		f.printAndLogError(err)
+	}
 }
 
 func (f *frontendCLI) uninstallTLSCert(_ *ishell.Context) {
-	cert, _ := f.bridge.GetBridgeTLSCert()
-	installer := certs.NewInstaller()
-	if !installer.IsCertInstalled(cert) {
-		f.printAndLogError(errors.New("the Bridge TLS certificate is not installed in the OS keychain"))
-		return
-	}
-
-	f.Println("Please provide your credentials in the system popup dialog in order to continue.")
-	if err := installer.UninstallCert(cert); err != nil {
+	installed, err := f.bridge.IsTLSCertificateInstalled()
+	if err != nil {
 		f.printAndLogError(err)
 		return
 	}
-
-	f.Println("The Bridge TLS certificate was successfully uninstalled from the OS keychain.")
+	if !installed {
+		f.printAndLogError(errors.New("the Bridge TLS certificate is not installed in the OS keychain"))
+		return
+	}
+	f.Println("Please provide your credentials in the system popup dialog in order to continue.")
+	cert, _ := f.bridge.GetBridgeTLSCert()
+	if err := certs.NewInstaller().UninstallCert(cert); err != nil {
+		f.printAndLogError(err)
+		return
+	}
+	f.Println("The Bridge TLS certificate was removed from the trust store.")
 }
 
 func (f *frontendCLI) exportTLSCerts(c *ishell.Context) {
 	if location := f.readStringInAttempts("Enter a path to which to export the TLS certificate used for IMAP and SMTP", c.ReadLine, f.isCacheLocationUsable); location != "" {
 		cert, key := f.bridge.GetBridgeTLSCert()
+		certFilename, keyFilename := certs.TLSExportFilenames(runtime.GOOS)
 
-		if err := os.WriteFile(filepath.Join(location, "cert.pem"), cert, 0o600); err != nil {
+		if err := os.WriteFile(filepath.Join(location, certFilename), cert, 0o600); err != nil {
 			f.printAndLogError(err)
 			return
 		}
 
-		if err := os.WriteFile(filepath.Join(location, "key.pem"), key, 0o600); err != nil {
+		if keyFilename == "" {
+			f.Println("Public TLS certificate exported to", location)
+			return
+		}
+		if err := os.WriteFile(filepath.Join(location, keyFilename), key, 0o600); err != nil {
 			f.printAndLogError(err)
 			return
 		}
-
 		f.Println("TLS certificate exported to", location)
 	}
 }

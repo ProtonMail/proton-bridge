@@ -200,6 +200,28 @@ func (vault *Vault) SetTelemetryDisabled(telemetryDisabled bool) error {
 	})
 }
 
+// RecordStartup saves the migration decision before the previous version is lost.
+func (vault *Vault) RecordStartup(version *semver.Version, startWindowsCertificateMigration bool) error {
+	return vault.modSafe(func(data *Data) {
+		data.Settings.FirstStart = false
+		data.Settings.LastVersion = version.String()
+
+		if startWindowsCertificateMigration {
+			data.Settings.PendingWindowsCertificateMigration = true
+		}
+	})
+}
+
+func (vault *Vault) PendingWindowsCertificateMigration() bool {
+	return vault.getSafe().Settings.PendingWindowsCertificateMigration
+}
+
+func (vault *Vault) ClearWindowsCertificateMigration() error {
+	return vault.modSafe(func(data *Data) {
+		data.Settings.PendingWindowsCertificateMigration = false
+	})
+}
+
 // GetLastVersion returns the last version of the bridge that was run.
 func (vault *Vault) GetLastVersion() *semver.Version {
 	lastVersion := vault.getSafe().Settings.LastVersion

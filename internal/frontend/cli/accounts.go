@@ -25,7 +25,6 @@ import (
 
 	"github.com/ProtonMail/go-proton-api"
 	"github.com/ProtonMail/proton-bridge/v3/internal/bridge"
-	"github.com/ProtonMail/proton-bridge/v3/internal/certs"
 	"github.com/ProtonMail/proton-bridge/v3/internal/constants"
 	"github.com/ProtonMail/proton-bridge/v3/internal/fido"
 	"github.com/ProtonMail/proton-bridge/v3/internal/hv"
@@ -429,12 +428,15 @@ func (f *frontendCLI) configureAppleMail(c *ishell.Context) {
 		return
 	}
 
-	cert, _ := f.bridge.GetBridgeTLSCert()
-	installer := certs.NewInstaller()
-	if !installer.IsCertInstalled(cert) {
+	installed, err := f.bridge.IsTLSCertificateInstalled()
+	if err != nil {
+		f.printAndLogError(err)
+		return
+	}
+	if !installed {
 		f.Println("Apple Mail requires that a TLS certificate for bridge IMAP and SMTP server is installed in your system keychain.")
 		f.Println("Please provide your credentials in the system popup dialog in order to continue.")
-		if err := installer.InstallCert(cert); err != nil {
+		if err := f.bridge.InstallTLSCertificate(); err != nil {
 			f.printAndLogError(err)
 			return
 		}

@@ -244,6 +244,10 @@ func (l *Locations) getSettingsPath() string {
 	return l.userConfig
 }
 
+func (l *Locations) GetMailTLSPath() string {
+	return filepath.Join(l.userCache, "tls.dat")
+}
+
 func (l *Locations) getIMAPSyncConfigPath() string {
 	return filepath.Join(l.userConfig, "imap-sync")
 }
@@ -274,8 +278,12 @@ func (l *Locations) getObservabilityMetricsCachePath() string {
 	return filepath.Join(l.userCache, "observability_cache")
 }
 
-// Clear removes everything except the lock and update files.
+// Clear removes everything except the lock, update files and Windows mail TLS identity.
 func (l *Locations) Clear(except ...string) error {
+	if runtime.GOOS == platform.WINDOWS {
+		except = append(except, l.GetMailTLSPath())
+	}
+
 	return files.Remove(
 		l.userConfig,
 		l.userData,

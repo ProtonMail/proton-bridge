@@ -40,6 +40,10 @@ func TestCertInKeychain(t *testing.T) {
 	require.False(t, isCertInKeychain(certPEM))
 }
 
+func TestInstallCertificateRejectsInvalidPEM(t *testing.T) {
+	require.Error(t, NewInstaller().InstallCertificate([]byte("invalid PEM")))
+}
+
 // This test require human interaction (macOS security prompts), and is disabled by default.
 func _TestCertificateTrust(t *testing.T) { //nolint:unused
 	certPEM := generatePEMCertificate(t)
@@ -58,7 +62,7 @@ func _TestInstallAndRemove(t *testing.T) { //nolint:unused
 
 	// fresh install
 	require.False(t, isCertInstalled(certPEM))
-	require.NoError(t, installCert(certPEM))
+	require.NoError(t, NewInstaller().InstallCertificate(certPEM))
 	require.True(t, isCertInKeychain(certPEM))
 	require.True(t, isCertTrusted(certPEM))
 	require.True(t, isCertInstalled(certPEM))
@@ -70,11 +74,11 @@ func _TestInstallAndRemove(t *testing.T) { //nolint:unused
 	// Install where certificate is already in Keychain, but not trusted.
 	require.NoError(t, addCertToKeychain(certPEM))
 	require.False(t, isCertInstalled(certPEM))
-	require.NoError(t, installCert(certPEM))
+	require.NoError(t, NewInstaller().InstallCertificate(certPEM))
 	require.True(t, isCertInstalled(certPEM))
 
 	// Install where certificate is already installed
-	require.NoError(t, installCert(certPEM))
+	require.NoError(t, NewInstaller().InstallCertificate(certPEM))
 
 	// Remove when certificate is not trusted.
 	require.NoError(t, removeCertTrust(certPEM))

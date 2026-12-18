@@ -62,7 +62,72 @@ QtObject {
             target: Backend
         }
     }
-    property var all: [root.noInternet, root.imapPortStartupError, root.smtpPortStartupError, root.imapPortChangeError, root.smtpPortChangeError, root.imapConnectionModeChangeError, root.smtpConnectionModeChangeError, root.updateManualReady, root.updateManualRestartNeeded, root.updateManualError, root.updateForce, root.updateForceError, root.updateSilentRestartNeeded, root.updateSilentError, root.updateIsLatestVersion, root.loginConnectionError, root.onlyPaidUsers, root.alreadyLoggedIn, root.enableBeta, root.bugReportSendSuccess, root.bugReportSendError, root.bugReportSendFallback, root.cacheCantMove, root.cacheLocationChangeSuccess, root.enableSplitMode, root.resetBridge, root.changeAllMailVisibility, root.deleteAccount, root.noKeychain, root.rebuildKeychain, root.addressChanged, root.apiCertIssue, root.userBadEvent, root.imapLoginWhileSignedOut, root.genericError, root.genericQuestion, root.hvErrorEvent, root.repairBridge, root.userNotification, root.touchFidoKey, root.fidoPinRequested, root.fidoPinBlocked, root.fidoErrorEvent]
+
+    function refreshWindowsCertificateMigration() {
+        if (Backend.goos === "windows")
+            windowsCertificateMigration.pending = Backend.refreshWindowsCertificateMigration();
+    }
+
+    property Notification windowsCertificateMigration: Notification {
+        id: migration
+
+        property bool pending: false
+        property bool installing: false
+        property bool failed: false
+
+        active: pending && root.frontendMain && !root.frontendMain.setupActive
+        brief: qsTr("Install the Bridge certificate")
+        description: failed ? qsTr("Bridge couldn't install the certificate. Please try again.")
+                            : qsTr("Install the Bridge certificate to keep your email syncing. Windows will ask you to confirm.")
+        group: Notifications.Group.Configuration
+        icon: "./icons/ic-exclamation-circle-filled.svg"
+        type: Notification.NotificationType.Warning
+
+        action: Action {
+            text: qsTr("Install certificate")
+            enabled: !Backend.installingCertificate
+
+            onTriggered: {
+                migration.installing = true;
+                Backend.installTLSCertificate();
+            }
+        }
+
+        dismissAction: Action {
+            text: qsTr("Dismiss")
+            enabled: !Backend.installingCertificate
+
+            onTriggered: {
+                if (Backend.dismissWindowsCertificateMigration())
+                    migration.pending = false;
+            }
+        }
+
+        Connections {
+            target: Backend
+
+            function onInstallingCertificateChanged() {
+                if (Backend.installingCertificate)
+                    migration.failed = false;
+            }
+
+            function onCertificateTrusted() {
+                migration.installing = false;
+                migration.pending = false;
+            }
+
+            function onCertificateInstallCanceled() {
+                migration.installing = false;
+            }
+
+            function onCertificateInstallFailed() {
+                migration.failed = migration.installing;
+                migration.installing = false;
+            }
+        }
+    }
+
+    property var all: [root.windowsCertificateMigration, root.noInternet, root.imapPortStartupError, root.smtpPortStartupError, root.imapPortChangeError, root.smtpPortChangeError, root.imapConnectionModeChangeError, root.smtpConnectionModeChangeError, root.updateManualReady, root.updateManualRestartNeeded, root.updateManualError, root.updateForce, root.updateForceError, root.updateSilentRestartNeeded, root.updateSilentError, root.updateIsLatestVersion, root.loginConnectionError, root.onlyPaidUsers, root.alreadyLoggedIn, root.enableBeta, root.bugReportSendSuccess, root.bugReportSendError, root.bugReportSendFallback, root.cacheCantMove, root.cacheLocationChangeSuccess, root.enableSplitMode, root.resetBridge, root.changeAllMailVisibility, root.deleteAccount, root.noKeychain, root.rebuildKeychain, root.addressChanged, root.apiCertIssue, root.userBadEvent, root.imapLoginWhileSignedOut, root.genericError, root.genericQuestion, root.hvErrorEvent, root.repairBridge, root.userNotification, root.touchFidoKey, root.fidoPinRequested, root.fidoPinBlocked, root.fidoErrorEvent]
     property Notification alreadyLoggedIn: Notification {
         brief: qsTr("Already signed in")
         description: qsTr("This account is already signed in.")

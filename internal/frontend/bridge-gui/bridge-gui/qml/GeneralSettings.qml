@@ -220,12 +220,62 @@ SettingsView {
         onClicked: root.parent.showLocalCacheSettings()
     }
     SettingsItem {
+        id: installTLSCertificate
+        property bool installed: false
+        property string result: ""
+
+        Layout.fillWidth: true
+        actionText: installed ? qsTr("Installed") : qsTr("Install")
+        colorScheme: root.colorScheme
+        description: result || (installed ? qsTr("Your email app can connect to Bridge securely.")
+                                          : qsTr("Install the Bridge certificate so your email app can connect to Bridge securely."))
+        text: qsTr("Bridge certificate")
+        type: SettingsItem.Button
+        visible: Backend.goos === "windows" && !Backend.hasCustomTLSCertificate && root._isAdvancedShown
+        enabled: !loading && !installed && !Backend.installingCertificate
+
+        onVisibleChanged: {
+            if (visible)
+                installed = Backend.tlsCertificateTrust() === true;
+        }
+        onClicked: {
+            result = "";
+            loading = true;
+            Backend.installTLSCertificate();
+        }
+
+        Connections {
+            target: Backend
+
+            function onCertificateTrusted() {
+                installTLSCertificate.loading = false;
+                installTLSCertificate.result = "";
+                installTLSCertificate.installed = true;
+            }
+        }
+
+        Connections {
+            target: Backend
+            enabled: installTLSCertificate.loading
+
+            function onCertificateInstallCanceled() {
+                installTLSCertificate.loading = false;
+                installTLSCertificate.result = qsTr("The Bridge certificate wasn't installed. Your email app may show security warnings.");
+            }
+            function onCertificateInstallFailed() {
+                installTLSCertificate.loading = false;
+                installTLSCertificate.result = qsTr("Bridge couldn't install the certificate. Please try again.");
+            }
+        }
+    }
+    SettingsItem {
         id: exportTLSCertificates
         Layout.fillWidth: true
         actionText: qsTr("Export")
         colorScheme: root.colorScheme
-        description: qsTr("Export the TLS private key and certificate used by the IMAP and SMTP servers.")
-        text: qsTr("Export TLS certificates")
+        description: Backend.goos === "windows" ? qsTr("Save a copy of the Bridge certificate.")
+                                                : qsTr("Export the TLS private key and certificate used by the IMAP and SMTP servers.")
+        text: Backend.goos === "windows" ? qsTr("Export Bridge certificate") : qsTr("Export TLS certificates")
         type: SettingsItem.Button
         visible: root._isAdvancedShown
 

@@ -28,7 +28,6 @@ import (
 	"runtime"
 
 	"github.com/ProtonMail/gluon/async"
-	"github.com/ProtonMail/proton-bridge/v3/internal/certs"
 	"github.com/ProtonMail/proton-bridge/v3/internal/constants"
 	"github.com/ProtonMail/proton-bridge/v3/internal/locations"
 	"github.com/ProtonMail/proton-bridge/v3/internal/platform"
@@ -59,9 +58,6 @@ func WithVault(reporter *sentry.Reporter, locations *locations.Locations, keycha
 	if corrupt != nil {
 		logrus.WithError(corrupt).Warn("Failed to load existing vault, vault has been reset")
 	}
-
-	cert, _ := encVault.GetBridgeTLSCert()
-	certs.NewInstaller().LogCertInstallStatus(cert)
 
 	// GODT-1950: Add teardown actions (e.g. to close the vault).
 

@@ -30,6 +30,7 @@ QtObject {
     property var data
     property string description // description is used in banners and in dialogs as description
     property bool dismissed: false
+    property Action dismissAction: null
     property int group
     property string icon
     property string linkUrl: ""

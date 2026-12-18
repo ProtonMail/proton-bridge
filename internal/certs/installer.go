@@ -41,16 +41,9 @@ func (installer *Installer) OSSupportCertInstall() bool {
 	return osSupportCertInstall()
 }
 
-func (installer *Installer) InstallCert(certPEM []byte) error {
+func (installer *Installer) InstallCertificate(certPEM []byte) error {
 	installer.log.Info("Installing the Bridge TLS certificate in the OS keychain")
-
-	if err := installCert(certPEM); err != nil {
-		installer.log.WithError(err).Error("The Bridge TLS certificate could not be installed in the OS keychain")
-		return err
-	}
-
-	installer.log.Info("The Bridge TLS certificate was successfully installed in the OS keychain")
-	return nil
+	return installCert(certPEM)
 }
 
 func (installer *Installer) UninstallCert(certPEM []byte) error {
@@ -65,18 +58,31 @@ func (installer *Installer) UninstallCert(certPEM []byte) error {
 	return nil
 }
 
-func (installer *Installer) IsCertInstalled(certPEM []byte) bool {
-	return isCertInstalled(certPEM)
+func (installer *Installer) IsCertInstalled(certPEM []byte) (bool, error) {
+	_, trusted, err := certificateInstallStatus(certPEM)
+	return trusted, err
 }
 
-// LogCertInstallStatus reports the current status of the certificate installation in the log.
-// If certificate installation is not supported on the platform, this function does nothing.
-func (installer *Installer) LogCertInstallStatus(certPEM []byte) {
-	if installer.OSSupportCertInstall() {
-		if installer.IsCertInstalled(certPEM) {
-			installer.log.Info("The Bridge TLS certificate is installed in the OS keychain")
-		} else {
-			installer.log.Info("The Bridge TLS certificate is not installed in the OS keychain")
-		}
+// LogCertInstallStatus logs the installation status and returns whether trust was confirmed.
+func (installer *Installer) LogCertInstallStatus(certPEM []byte) bool {
+	if !installer.OSSupportCertInstall() {
+		return false
 	}
+
+	present, trusted, err := certificateInstallStatus(certPEM)
+
+	switch {
+	case err != nil:
+		installer.log.WithError(err).Warn("Could not check the Bridge TLS certificate in the OS keychain")
+	case present && trusted:
+		installer.log.Info("The Bridge TLS certificate is installed in the OS keychain")
+	case trusted:
+		installer.log.Info("The Bridge TLS certificate is trusted by the OS")
+	case present:
+		installer.log.Info("The Bridge TLS certificate is installed in the OS keychain but is untrusted")
+	default:
+		installer.log.Info("The Bridge TLS certificate is not trusted by the OS")
+	}
+
+	return err == nil && trusted
 }

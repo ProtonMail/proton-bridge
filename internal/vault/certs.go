@@ -17,66 +17,19 @@
 
 package vault
 
-import (
-	"crypto/tls"
-	"fmt"
-	"os"
-	"path/filepath"
-
-	"github.com/sirupsen/logrus"
-)
-
-// GetBridgeTLSCert returns the PEM-encoded certificate for the bridge.
-// If CertPEMPath is set, it will attempt to read the certificate from the file.
-// Otherwise, or on read/validation failure, it will return the certificate from the vault.
-func (vault *Vault) GetBridgeTLSCert() ([]byte, []byte) {
-	certs := vault.getSafe().Certs
-
-	if certPath, keyPath := certs.CustomCertPath, certs.CustomKeyPath; certPath != "" && keyPath != "" {
-		if certPEM, keyPEM, err := readPEMCert(certPath, keyPath); err == nil {
-			return certPEM, keyPEM
-		}
-
-		logrus.Error("Failed to read certificate from file, using default")
-	}
-
-	return certs.Bridge.Cert, certs.Bridge.Key
+func (vault *Vault) GetCerts() Certs {
+	return vault.getSafe().Certs
 }
 
-// SetBridgeTLSCertPath sets the path to PEM-encoded certificates for the bridge.
 func (vault *Vault) SetBridgeTLSCertPath(certPath, keyPath string) error {
-	if _, _, err := readPEMCert(certPath, keyPath); err != nil {
-		return fmt.Errorf("invalid certificate: %w", err)
-	}
-
 	return vault.modSafe(func(data *Data) {
 		data.Certs.CustomCertPath = certPath
 		data.Certs.CustomKeyPath = keyPath
 	})
 }
 
-// SetBridgeTLSCertKey sets the path to PEM-encoded certificates for the bridge.
 func (vault *Vault) SetBridgeTLSCertKey(cert, key []byte) error {
 	return vault.modSafe(func(data *Data) {
-		data.Certs.Bridge.Cert = cert
-		data.Certs.Bridge.Key = key
+		data.Certs.Bridge = Cert{Cert: cert, Key: key}
 	})
-}
-
-func readPEMCert(certPEMPath, keyPEMPath string) ([]byte, []byte, error) {
-	certPEM, err := os.ReadFile(filepath.Clean(certPEMPath))
-	if err != nil {
-		return nil, nil, err
-	}
-
-	keyPEM, err := os.ReadFile(filepath.Clean(keyPEMPath))
-	if err != nil {
-		return nil, nil, err
-	}
-
-	if _, err := tls.X509KeyPair(certPEM, keyPEM); err != nil {
-		return nil, nil, err
-	}
-
-	return certPEM, keyPEM, nil
 }

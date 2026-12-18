@@ -111,6 +111,10 @@ service Bridge {
 
   // Repair
   rpc TriggerRepair(google.protobuf.Empty) returns (google.protobuf.Empty);
+
+  // Windows certificate migration
+  rpc GetWindowsCertificateMigration(google.protobuf.Empty) returns (WindowsCertificateMigration);
+  rpc DismissWindowsCertificateMigration(google.protobuf.Empty) returns (google.protobuf.Empty);
 }
 
 //**********************************************************************************************************************
@@ -143,6 +147,7 @@ message AddLogEntryRequest {
 //**********************************************************
 message GuiReadyResponse {
   bool showSplashScreen = 1;
+  bool hasCustomTLSCertificate = 2;
 }
 
 
@@ -586,4 +591,9 @@ enum ErrorCode {
 
 message GenericErrorEvent {
   ErrorCode code = 1;
+}
+
+message WindowsCertificateMigration {
+  bool showBanner = 1;
+  bool showNotification = 2;
 }

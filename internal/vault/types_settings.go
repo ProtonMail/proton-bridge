@@ -45,8 +45,9 @@ type Settings struct {
 	AutoUpdate        bool
 	TelemetryDisabled bool
 
-	LastVersion string
-	FirstStart  bool
+	LastVersion                        string
+	FirstStart                         bool
+	PendingWindowsCertificateMigration bool
 
 	MaxSyncMemory uint64
 

@@ -65,12 +65,17 @@ public: // member functions.
     Q_INVOKABLE QString getQuestionAnswer(quint8 questionId) const; ///< Get the answer for a given question.
     Q_INVOKABLE QString collectAnswers(quint8 categoryId) const; ///< Collect answer for a given set of questions.
     Q_INVOKABLE void clearAnswers(); ///< Clear all collected answers.
-    Q_INVOKABLE bool isTLSCertificateInstalled(); ///< Check if the bridge certificate is installed in the OS keychain.
+    Q_INVOKABLE bool refreshWindowsCertificateMigration();
+    Q_INVOKABLE bool dismissWindowsCertificateMigration();
+    Q_INVOKABLE QVariant tlsCertificateTrust();
+    bool installingCertificate() const { return installingCertificate_; }
     Q_INVOKABLE void openExternalLink(QString const & url = QString()); ///< Open a knowledge base article.
     Q_INVOKABLE void requestKnowledgeBaseSuggestions(qint8 categoryID) const; ///< Request knowledgebase article suggestions.
 
 public: // Qt/QML properties. Note that the NOTIFY-er signal is required even for read-only properties (QML warning otherwise)
+    Q_PROPERTY(bool installingCertificate READ installingCertificate NOTIFY installingCertificateChanged)
     Q_PROPERTY(bool showOnStartup READ showOnStartup NOTIFY showOnStartupChanged)
+    Q_PROPERTY(bool hasCustomTLSCertificate MEMBER hasCustomTLSCertificate_ NOTIFY hasCustomTLSCertificateChanged)
     Q_PROPERTY(bool showSplashScreen READ showSplashScreen WRITE setShowSplashScreen NOTIFY showSplashScreenChanged)
     Q_PROPERTY(QString goos READ goos NOTIFY goosChanged)
     Q_PROPERTY(QUrl logsPath READ logsPath NOTIFY logsPathChanged)
@@ -147,6 +152,9 @@ public: // Qt/QML properties. Note that the NOTIFY-er signal is required even fo
 
 
 signals: // Signal used by the Qt property system. Many of them are unused but required to avoid warning from the QML engine.
+    void hasCustomTLSCertificateChanged();
+    void installingCertificateChanged();
+    void certificateTrusted();
     void showSplashScreenChanged(bool value); ///<Signal for the change of the 'showSplashScreen' property.
     void showOnStartupChanged(bool value); ///<Signal for the change of the 'showOnStartup' property.
     void goosChanged(QString const &value); ///<Signal for the change of the 'GOOS' property.
@@ -317,6 +325,8 @@ private: // member functions
 private: // data members
     UserList *users_ { nullptr }; ///< The user list. Owned by backend.
     std::unique_ptr<bridgepp::Overseer> eventStreamOverseer_; ///< The event stream overseer.
+    bool hasCustomTLSCertificate_ { false };
+    bool installingCertificate_ { false };
     bool showSplashScreen_ { false }; ///< The cached version of show splash screen. Retrieved on startup from bridge, and potentially modified locally.
     QString goos_; ///< The cached version of the GOOS variable.
     QUrl logsPath_; ///< The logs path. Retrieved from bridge on startup.

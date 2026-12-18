@@ -314,7 +314,7 @@ func (bridge *Bridge) GetKnowledgeBaseSuggestions(userInput string) (kb.ArticleL
 	return kb.GetSuggestions(userInput)
 }
 
-// FactoryReset deletes all users, wipes the vault, and deletes all files.
+// FactoryReset deletes all users, wipes the vault, and preserves the Windows mail TLS identity.
 // Note: it does not clear the keychain. The only entry in the keychain is the vault password,
 // which we need at next startup to decrypt the vault.
 func (bridge *Bridge) FactoryReset(ctx context.Context) {
@@ -333,7 +333,7 @@ func (bridge *Bridge) FactoryReset(ctx context.Context) {
 		logPkg.WithError(err).Error("Failed to reset vault")
 	}
 
-	// Lastly, delete all files except the vault.
+	// Lastly, clear data paths while retaining the vault and Windows mail TLS identity.
 	if err := bridge.locator.Clear(bridge.vault.Path()); err != nil {
 		logPkg.WithError(err).Error("Failed to clear data paths")
 	}

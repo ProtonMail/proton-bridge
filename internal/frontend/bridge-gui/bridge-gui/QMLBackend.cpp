@@ -24,6 +24,10 @@
 #include <bridgepp/Log/LogUtils.h>
 #include <bridgepp/GRPC/GRPCClient.h>
 #include <bridgepp/Worker/Overseer.h>
+#include <bridgepp/ProcessMonitor.h>
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
 
 #include "Settings.h"
 
@@ -75,6 +79,17 @@ void QMLBackend::init(GRPCConfig const &serviceConfig) {
     users_ = new UserList(this);
 
     app().grpc().setLog(&log);
+
+    auto finishInstall = [this]() {
+        installingCertificate_ = false;
+        emit installingCertificateChanged();
+    };
+
+    connect(this, &QMLBackend::certificateInstallSuccess, this, finishInstall);
+    connect(this, &QMLBackend::certificateInstallCanceled, this, finishInstall);
+    connect(this, &QMLBackend::certificateInstallFailed, this, finishInstall);
+    connect(this, &QMLBackend::certificateInstallSuccess, this, &QMLBackend::certificateTrusted);
+
     this->connectGrpcEvents();
 
     app().grpc().connectToServer(app().sessionID(), bridgepp::userConfigDir(), serviceConfig, app().bridgeMonitor());
@@ -286,14 +301,42 @@ void QMLBackend::clearAnswers() {
 
 
 //****************************************************************************************************************************************************
-/// \return true iff the Bridge TLS certificate is installed.
-//****************************************************************************************************************************************************
-bool QMLBackend::isTLSCertificateInstalled() {
+bool QMLBackend::refreshWindowsCertificateMigration() {
     HANDLE_EXCEPTION_RETURN_BOOL(
-        bool v = false;
-        app().grpc().isTLSCertificateInstalled(v);
-        return v;
+        grpc::WindowsCertificateMigration migration;
+        if (!app().grpc().getWindowsCertificateMigration(migration).ok()) {
+            return false;
+        }
+
+        if (migration.shownotification() && trayIcon_) {
+            trayIcon_->showUserNotification(tr("Keep your email app connected"),
+                tr("Open Bridge and install the new security certificate to keep your email syncing."));
+        }
+
+        return migration.showbanner();
     )
+}
+
+
+bool QMLBackend::dismissWindowsCertificateMigration() {
+    HANDLE_EXCEPTION_RETURN_BOOL(
+        return app().grpc().dismissWindowsCertificateMigration().ok();
+    )
+}
+
+
+QVariant QMLBackend::tlsCertificateTrust() {
+    HANDLE_EXCEPTION(
+        bool trusted = false;
+        if (app().grpc().isTLSCertificateInstalled(trusted).ok()) {
+            if (trusted) {
+                emit certificateTrusted();
+            }
+
+            return trusted;
+        }
+    )
+    return {};
 }
 
 
@@ -951,8 +994,9 @@ void QMLBackend::changeKeychain(QString const &keychain) {
 //****************************************************************************************************************************************************
 void QMLBackend::guiReady() {
     HANDLE_EXCEPTION(
-        bool showSplashScreen;
-        app().grpc().guiReady(showSplashScreen);
+        bool showSplashScreen = false;
+        app().grpc().guiReady(showSplashScreen, hasCustomTLSCertificate_);
+        emit hasCustomTLSCertificateChanged();
         this->setShowSplashScreen(showSplashScreen);
     )
 }
@@ -1037,8 +1081,23 @@ void QMLBackend::reportBug(QString const &category, QString const &description, 
 //
 //****************************************************************************************************************************************************
 void QMLBackend::installTLSCertificate() {
+    if (installingCertificate_) {
+        return;
+    }
+
+    installingCertificate_ = true;
+    emit installingCertificateChanged();
+
+#ifdef Q_OS_WIN
+    // Forces the Windows Root store prompt to open in the foreground.
+    if (ProcessMonitor *monitor = app().bridgeMonitor()) {
+        AllowSetForegroundWindow(static_cast<DWORD>(monitor->getStatus().pid));
+    }
+#endif
     HANDLE_EXCEPTION(
-        app().grpc().installTLSCertificate();
+        if (!app().grpc().installTLSCertificate().ok()) {
+            emit certificateInstallFailed();
+        }
     )
 }
 
@@ -1483,4 +1542,3 @@ void QMLBackend::userNotificationDismissed() {
     auto notification = this->userNotificationStack_.top();
     emit receivedUserNotification(notification);
 }
-

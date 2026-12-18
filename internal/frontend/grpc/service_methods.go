@@ -103,6 +103,7 @@ func (s *Service) GuiReady(_ context.Context, _ *emptypb.Empty) (*GuiReadyRespon
 
 	// Splash screen should be displayed only to users who start v3.0.17 or later for the first time after upgrading from v2.
 	return &GuiReadyResponse{
+		HasCustomTLSCertificate: s.bridge.HasCustomTLSCertificate(),
 		ShowSplashScreen: (!s.bridge.GetFirstStart()) &&
 			s.bridge.GetLastVersion().LessThan(semver.MustParse("3.0.0")) &&
 			s.bridge.GetCurrentVersion().GreaterThan(semver.MustParse("3.0.16")),

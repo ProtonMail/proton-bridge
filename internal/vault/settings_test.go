@@ -267,3 +267,39 @@ func Test_Settings_PasswordArchive(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, user.BridgePass(), bridgePass)
 }
+
+func TestWindowsCertificateMigrationPersistence(t *testing.T) {
+	dir := t.TempDir()
+	open := func() *vault.Vault {
+		t.Helper()
+
+		v, corrupt, err := vault.New(dir, t.TempDir(), []byte("vault key"), async.NoopPanicHandler{})
+		require.NoError(t, err)
+		require.NoError(t, corrupt)
+
+		return v
+	}
+
+	v := open()
+	require.False(t, v.PendingWindowsCertificateMigration())
+	require.NoError(t, v.RecordStartup(semver.MustParse("3.27.3"), true))
+	require.NoError(t, v.Close())
+
+	v = open()
+	require.False(t, v.GetFirstStart())
+	require.Equal(t, "3.27.3", v.GetLastVersion().String())
+	require.True(t, v.PendingWindowsCertificateMigration())
+
+	require.NoError(t, v.RecordStartup(semver.MustParse("3.28.0"), false))
+	require.True(t, v.PendingWindowsCertificateMigration())
+	require.NoError(t, v.ClearWindowsCertificateMigration())
+	require.NoError(t, v.Close())
+
+	v = open()
+	require.False(t, v.PendingWindowsCertificateMigration())
+
+	require.NoError(t, v.RecordStartup(semver.MustParse("3.28.0"), true))
+	require.NoError(t, v.Reset(t.TempDir()))
+	require.False(t, v.PendingWindowsCertificateMigration())
+	require.NoError(t, v.Close())
+}

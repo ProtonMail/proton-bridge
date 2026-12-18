@@ -38,69 +38,71 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Bridge_CheckTokens_FullMethodName                     = "/grpc.Bridge/CheckTokens"
-	Bridge_AddLogEntry_FullMethodName                     = "/grpc.Bridge/AddLogEntry"
-	Bridge_GuiReady_FullMethodName                        = "/grpc.Bridge/GuiReady"
-	Bridge_Quit_FullMethodName                            = "/grpc.Bridge/Quit"
-	Bridge_Restart_FullMethodName                         = "/grpc.Bridge/Restart"
-	Bridge_ShowOnStartup_FullMethodName                   = "/grpc.Bridge/ShowOnStartup"
-	Bridge_SetIsAutostartOn_FullMethodName                = "/grpc.Bridge/SetIsAutostartOn"
-	Bridge_IsAutostartOn_FullMethodName                   = "/grpc.Bridge/IsAutostartOn"
-	Bridge_SetIsBetaEnabled_FullMethodName                = "/grpc.Bridge/SetIsBetaEnabled"
-	Bridge_IsBetaEnabled_FullMethodName                   = "/grpc.Bridge/IsBetaEnabled"
-	Bridge_SetIsAllMailVisible_FullMethodName             = "/grpc.Bridge/SetIsAllMailVisible"
-	Bridge_IsAllMailVisible_FullMethodName                = "/grpc.Bridge/IsAllMailVisible"
-	Bridge_SetIsTelemetryDisabled_FullMethodName          = "/grpc.Bridge/SetIsTelemetryDisabled"
-	Bridge_IsTelemetryDisabled_FullMethodName             = "/grpc.Bridge/IsTelemetryDisabled"
-	Bridge_GoOs_FullMethodName                            = "/grpc.Bridge/GoOs"
-	Bridge_TriggerReset_FullMethodName                    = "/grpc.Bridge/TriggerReset"
-	Bridge_Version_FullMethodName                         = "/grpc.Bridge/Version"
-	Bridge_LogsPath_FullMethodName                        = "/grpc.Bridge/LogsPath"
-	Bridge_LicensePath_FullMethodName                     = "/grpc.Bridge/LicensePath"
-	Bridge_ReleaseNotesPageLink_FullMethodName            = "/grpc.Bridge/ReleaseNotesPageLink"
-	Bridge_DependencyLicensesLink_FullMethodName          = "/grpc.Bridge/DependencyLicensesLink"
-	Bridge_LandingPageLink_FullMethodName                 = "/grpc.Bridge/LandingPageLink"
-	Bridge_SetColorSchemeName_FullMethodName              = "/grpc.Bridge/SetColorSchemeName"
-	Bridge_ColorSchemeName_FullMethodName                 = "/grpc.Bridge/ColorSchemeName"
-	Bridge_CurrentEmailClient_FullMethodName              = "/grpc.Bridge/CurrentEmailClient"
-	Bridge_ReportBug_FullMethodName                       = "/grpc.Bridge/ReportBug"
-	Bridge_ForceLauncher_FullMethodName                   = "/grpc.Bridge/ForceLauncher"
-	Bridge_SetMainExecutable_FullMethodName               = "/grpc.Bridge/SetMainExecutable"
-	Bridge_RequestKnowledgeBaseSuggestions_FullMethodName = "/grpc.Bridge/RequestKnowledgeBaseSuggestions"
-	Bridge_Login_FullMethodName                           = "/grpc.Bridge/Login"
-	Bridge_Login2FA_FullMethodName                        = "/grpc.Bridge/Login2FA"
-	Bridge_LoginFido_FullMethodName                       = "/grpc.Bridge/LoginFido"
-	Bridge_Login2Passwords_FullMethodName                 = "/grpc.Bridge/Login2Passwords"
-	Bridge_LoginAbort_FullMethodName                      = "/grpc.Bridge/LoginAbort"
-	Bridge_FidoAssertionAbort_FullMethodName              = "/grpc.Bridge/FidoAssertionAbort"
-	Bridge_CheckUpdate_FullMethodName                     = "/grpc.Bridge/CheckUpdate"
-	Bridge_InstallUpdate_FullMethodName                   = "/grpc.Bridge/InstallUpdate"
-	Bridge_SetIsAutomaticUpdateOn_FullMethodName          = "/grpc.Bridge/SetIsAutomaticUpdateOn"
-	Bridge_IsAutomaticUpdateOn_FullMethodName             = "/grpc.Bridge/IsAutomaticUpdateOn"
-	Bridge_DiskCachePath_FullMethodName                   = "/grpc.Bridge/DiskCachePath"
-	Bridge_SetDiskCachePath_FullMethodName                = "/grpc.Bridge/SetDiskCachePath"
-	Bridge_SetIsDoHEnabled_FullMethodName                 = "/grpc.Bridge/SetIsDoHEnabled"
-	Bridge_IsDoHEnabled_FullMethodName                    = "/grpc.Bridge/IsDoHEnabled"
-	Bridge_MailServerSettings_FullMethodName              = "/grpc.Bridge/MailServerSettings"
-	Bridge_SetMailServerSettings_FullMethodName           = "/grpc.Bridge/SetMailServerSettings"
-	Bridge_Hostname_FullMethodName                        = "/grpc.Bridge/Hostname"
-	Bridge_IsPortFree_FullMethodName                      = "/grpc.Bridge/IsPortFree"
-	Bridge_AvailableKeychains_FullMethodName              = "/grpc.Bridge/AvailableKeychains"
-	Bridge_SetCurrentKeychain_FullMethodName              = "/grpc.Bridge/SetCurrentKeychain"
-	Bridge_CurrentKeychain_FullMethodName                 = "/grpc.Bridge/CurrentKeychain"
-	Bridge_GetUserList_FullMethodName                     = "/grpc.Bridge/GetUserList"
-	Bridge_GetUser_FullMethodName                         = "/grpc.Bridge/GetUser"
-	Bridge_SetUserSplitMode_FullMethodName                = "/grpc.Bridge/SetUserSplitMode"
-	Bridge_SendBadEventUserFeedback_FullMethodName        = "/grpc.Bridge/SendBadEventUserFeedback"
-	Bridge_LogoutUser_FullMethodName                      = "/grpc.Bridge/LogoutUser"
-	Bridge_RemoveUser_FullMethodName                      = "/grpc.Bridge/RemoveUser"
-	Bridge_ConfigureUserAppleMail_FullMethodName          = "/grpc.Bridge/ConfigureUserAppleMail"
-	Bridge_IsTLSCertificateInstalled_FullMethodName       = "/grpc.Bridge/IsTLSCertificateInstalled"
-	Bridge_InstallTLSCertificate_FullMethodName           = "/grpc.Bridge/InstallTLSCertificate"
-	Bridge_ExportTLSCertificates_FullMethodName           = "/grpc.Bridge/ExportTLSCertificates"
-	Bridge_RunEventStream_FullMethodName                  = "/grpc.Bridge/RunEventStream"
-	Bridge_StopEventStream_FullMethodName                 = "/grpc.Bridge/StopEventStream"
-	Bridge_TriggerRepair_FullMethodName                   = "/grpc.Bridge/TriggerRepair"
+	Bridge_CheckTokens_FullMethodName                        = "/grpc.Bridge/CheckTokens"
+	Bridge_AddLogEntry_FullMethodName                        = "/grpc.Bridge/AddLogEntry"
+	Bridge_GuiReady_FullMethodName                           = "/grpc.Bridge/GuiReady"
+	Bridge_Quit_FullMethodName                               = "/grpc.Bridge/Quit"
+	Bridge_Restart_FullMethodName                            = "/grpc.Bridge/Restart"
+	Bridge_ShowOnStartup_FullMethodName                      = "/grpc.Bridge/ShowOnStartup"
+	Bridge_SetIsAutostartOn_FullMethodName                   = "/grpc.Bridge/SetIsAutostartOn"
+	Bridge_IsAutostartOn_FullMethodName                      = "/grpc.Bridge/IsAutostartOn"
+	Bridge_SetIsBetaEnabled_FullMethodName                   = "/grpc.Bridge/SetIsBetaEnabled"
+	Bridge_IsBetaEnabled_FullMethodName                      = "/grpc.Bridge/IsBetaEnabled"
+	Bridge_SetIsAllMailVisible_FullMethodName                = "/grpc.Bridge/SetIsAllMailVisible"
+	Bridge_IsAllMailVisible_FullMethodName                   = "/grpc.Bridge/IsAllMailVisible"
+	Bridge_SetIsTelemetryDisabled_FullMethodName             = "/grpc.Bridge/SetIsTelemetryDisabled"
+	Bridge_IsTelemetryDisabled_FullMethodName                = "/grpc.Bridge/IsTelemetryDisabled"
+	Bridge_GoOs_FullMethodName                               = "/grpc.Bridge/GoOs"
+	Bridge_TriggerReset_FullMethodName                       = "/grpc.Bridge/TriggerReset"
+	Bridge_Version_FullMethodName                            = "/grpc.Bridge/Version"
+	Bridge_LogsPath_FullMethodName                           = "/grpc.Bridge/LogsPath"
+	Bridge_LicensePath_FullMethodName                        = "/grpc.Bridge/LicensePath"
+	Bridge_ReleaseNotesPageLink_FullMethodName               = "/grpc.Bridge/ReleaseNotesPageLink"
+	Bridge_DependencyLicensesLink_FullMethodName             = "/grpc.Bridge/DependencyLicensesLink"
+	Bridge_LandingPageLink_FullMethodName                    = "/grpc.Bridge/LandingPageLink"
+	Bridge_SetColorSchemeName_FullMethodName                 = "/grpc.Bridge/SetColorSchemeName"
+	Bridge_ColorSchemeName_FullMethodName                    = "/grpc.Bridge/ColorSchemeName"
+	Bridge_CurrentEmailClient_FullMethodName                 = "/grpc.Bridge/CurrentEmailClient"
+	Bridge_ReportBug_FullMethodName                          = "/grpc.Bridge/ReportBug"
+	Bridge_ForceLauncher_FullMethodName                      = "/grpc.Bridge/ForceLauncher"
+	Bridge_SetMainExecutable_FullMethodName                  = "/grpc.Bridge/SetMainExecutable"
+	Bridge_RequestKnowledgeBaseSuggestions_FullMethodName    = "/grpc.Bridge/RequestKnowledgeBaseSuggestions"
+	Bridge_Login_FullMethodName                              = "/grpc.Bridge/Login"
+	Bridge_Login2FA_FullMethodName                           = "/grpc.Bridge/Login2FA"
+	Bridge_LoginFido_FullMethodName                          = "/grpc.Bridge/LoginFido"
+	Bridge_Login2Passwords_FullMethodName                    = "/grpc.Bridge/Login2Passwords"
+	Bridge_LoginAbort_FullMethodName                         = "/grpc.Bridge/LoginAbort"
+	Bridge_FidoAssertionAbort_FullMethodName                 = "/grpc.Bridge/FidoAssertionAbort"
+	Bridge_CheckUpdate_FullMethodName                        = "/grpc.Bridge/CheckUpdate"
+	Bridge_InstallUpdate_FullMethodName                      = "/grpc.Bridge/InstallUpdate"
+	Bridge_SetIsAutomaticUpdateOn_FullMethodName             = "/grpc.Bridge/SetIsAutomaticUpdateOn"
+	Bridge_IsAutomaticUpdateOn_FullMethodName                = "/grpc.Bridge/IsAutomaticUpdateOn"
+	Bridge_DiskCachePath_FullMethodName                      = "/grpc.Bridge/DiskCachePath"
+	Bridge_SetDiskCachePath_FullMethodName                   = "/grpc.Bridge/SetDiskCachePath"
+	Bridge_SetIsDoHEnabled_FullMethodName                    = "/grpc.Bridge/SetIsDoHEnabled"
+	Bridge_IsDoHEnabled_FullMethodName                       = "/grpc.Bridge/IsDoHEnabled"
+	Bridge_MailServerSettings_FullMethodName                 = "/grpc.Bridge/MailServerSettings"
+	Bridge_SetMailServerSettings_FullMethodName              = "/grpc.Bridge/SetMailServerSettings"
+	Bridge_Hostname_FullMethodName                           = "/grpc.Bridge/Hostname"
+	Bridge_IsPortFree_FullMethodName                         = "/grpc.Bridge/IsPortFree"
+	Bridge_AvailableKeychains_FullMethodName                 = "/grpc.Bridge/AvailableKeychains"
+	Bridge_SetCurrentKeychain_FullMethodName                 = "/grpc.Bridge/SetCurrentKeychain"
+	Bridge_CurrentKeychain_FullMethodName                    = "/grpc.Bridge/CurrentKeychain"
+	Bridge_GetUserList_FullMethodName                        = "/grpc.Bridge/GetUserList"
+	Bridge_GetUser_FullMethodName                            = "/grpc.Bridge/GetUser"
+	Bridge_SetUserSplitMode_FullMethodName                   = "/grpc.Bridge/SetUserSplitMode"
+	Bridge_SendBadEventUserFeedback_FullMethodName           = "/grpc.Bridge/SendBadEventUserFeedback"
+	Bridge_LogoutUser_FullMethodName                         = "/grpc.Bridge/LogoutUser"
+	Bridge_RemoveUser_FullMethodName                         = "/grpc.Bridge/RemoveUser"
+	Bridge_ConfigureUserAppleMail_FullMethodName             = "/grpc.Bridge/ConfigureUserAppleMail"
+	Bridge_IsTLSCertificateInstalled_FullMethodName          = "/grpc.Bridge/IsTLSCertificateInstalled"
+	Bridge_InstallTLSCertificate_FullMethodName              = "/grpc.Bridge/InstallTLSCertificate"
+	Bridge_ExportTLSCertificates_FullMethodName              = "/grpc.Bridge/ExportTLSCertificates"
+	Bridge_RunEventStream_FullMethodName                     = "/grpc.Bridge/RunEventStream"
+	Bridge_StopEventStream_FullMethodName                    = "/grpc.Bridge/StopEventStream"
+	Bridge_TriggerRepair_FullMethodName                      = "/grpc.Bridge/TriggerRepair"
+	Bridge_GetWindowsCertificateMigration_FullMethodName     = "/grpc.Bridge/GetWindowsCertificateMigration"
+	Bridge_DismissWindowsCertificateMigration_FullMethodName = "/grpc.Bridge/DismissWindowsCertificateMigration"
 )
 
 // BridgeClient is the client API for Bridge service.
@@ -186,6 +188,9 @@ type BridgeClient interface {
 	StopEventStream(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// Repair
 	TriggerRepair(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// Windows certificate migration
+	GetWindowsCertificateMigration(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*WindowsCertificateMigration, error)
+	DismissWindowsCertificateMigration(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*emptypb.Empty, error)
 }
 
 type bridgeClient struct {
@@ -835,6 +840,26 @@ func (c *bridgeClient) TriggerRepair(ctx context.Context, in *emptypb.Empty, opt
 	return out, nil
 }
 
+func (c *bridgeClient) GetWindowsCertificateMigration(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*WindowsCertificateMigration, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(WindowsCertificateMigration)
+	err := c.cc.Invoke(ctx, Bridge_GetWindowsCertificateMigration_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *bridgeClient) DismissWindowsCertificateMigration(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, Bridge_DismissWindowsCertificateMigration_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // BridgeServer is the server API for Bridge service.
 // All implementations must embed UnimplementedBridgeServer
 // for forward compatibility.
@@ -918,6 +943,9 @@ type BridgeServer interface {
 	StopEventStream(context.Context, *emptypb.Empty) (*emptypb.Empty, error)
 	// Repair
 	TriggerRepair(context.Context, *emptypb.Empty) (*emptypb.Empty, error)
+	// Windows certificate migration
+	GetWindowsCertificateMigration(context.Context, *emptypb.Empty) (*WindowsCertificateMigration, error)
+	DismissWindowsCertificateMigration(context.Context, *emptypb.Empty) (*emptypb.Empty, error)
 	mustEmbedUnimplementedBridgeServer()
 }
 
@@ -1116,6 +1144,12 @@ func (UnimplementedBridgeServer) StopEventStream(context.Context, *emptypb.Empty
 }
 func (UnimplementedBridgeServer) TriggerRepair(context.Context, *emptypb.Empty) (*emptypb.Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method TriggerRepair not implemented")
+}
+func (UnimplementedBridgeServer) GetWindowsCertificateMigration(context.Context, *emptypb.Empty) (*WindowsCertificateMigration, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetWindowsCertificateMigration not implemented")
+}
+func (UnimplementedBridgeServer) DismissWindowsCertificateMigration(context.Context, *emptypb.Empty) (*emptypb.Empty, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DismissWindowsCertificateMigration not implemented")
 }
 func (UnimplementedBridgeServer) mustEmbedUnimplementedBridgeServer() {}
 func (UnimplementedBridgeServer) testEmbeddedByValue()                {}
@@ -2265,6 +2299,42 @@ func _Bridge_TriggerRepair_Handler(srv interface{}, ctx context.Context, dec fun
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Bridge_GetWindowsCertificateMigration_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BridgeServer).GetWindowsCertificateMigration(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Bridge_GetWindowsCertificateMigration_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BridgeServer).GetWindowsCertificateMigration(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Bridge_DismissWindowsCertificateMigration_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BridgeServer).DismissWindowsCertificateMigration(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Bridge_DismissWindowsCertificateMigration_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BridgeServer).DismissWindowsCertificateMigration(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Bridge_ServiceDesc is the grpc.ServiceDesc for Bridge service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -2519,6 +2589,14 @@ var Bridge_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "TriggerRepair",
 			Handler:    _Bridge_TriggerRepair_Handler,
+		},
+		{
+			MethodName: "GetWindowsCertificateMigration",
+			Handler:    _Bridge_GetWindowsCertificateMigration_Handler,
+		},
+		{
+			MethodName: "DismissWindowsCertificateMigration",
+			Handler:    _Bridge_DismissWindowsCertificateMigration_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{

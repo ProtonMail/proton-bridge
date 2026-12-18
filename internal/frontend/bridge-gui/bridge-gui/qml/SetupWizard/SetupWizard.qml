@@ -116,6 +116,12 @@ Item {
         backAction = null;
         rootStackLayout.currentIndex = SetupWizard.RootStack.ClientConfigEnd;
     }
+    function continueClientSetup() {
+        if (client === SetupWizard.Client.AppleMail)
+            showAppleMailAutoConfig();
+        else
+            showClientParams();
+    }
     function showClientParams() {
         backAction = _showClientConfig;
         rootStackLayout.currentIndex = SetupWizard.RootStack.ClientConfigParameters;
@@ -156,13 +162,6 @@ Item {
             let user = Backend.users.get(userIndex);
             let address = user ? user.addresses[0] : "";
             showClientConfig(user, address, true);
-        }
-        function onCertificateInstallSuccess() {
-            if (client === SetupWizard.Client.MicrosoftOutlook) {
-                showClientParams()
-            } else {
-                showAppleMailAutoConfig()
-            }
         }
         target: Backend
     }
@@ -295,6 +294,7 @@ Item {
         anchors.top: parent.top
         anchors.topMargin: ProtonStyle.wizard_window_margin
         colorScheme: root.colorScheme
+        enabled: !clientConfigCertInstall.waitingForCert
         icon.source: "/qml/icons/ic-chevron-left.svg"
         iconOnTheLeft: true
         secondary: true

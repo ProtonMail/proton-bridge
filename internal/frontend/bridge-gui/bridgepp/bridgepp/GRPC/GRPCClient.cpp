@@ -22,6 +22,7 @@
 #include "../Exception/Exception.h"
 #include "../ProcessMonitor.h"
 #include "../Log/LogUtils.h"
+#include <chrono>
 
 using namespace google::protobuf;
 using namespace grpc;
@@ -242,11 +243,12 @@ grpc::Status GRPCClient::addLogEntry(Log::Level level, QString const &package, Q
 //****************************************************************************************************************************************************
 /// \return The status for the gRPC call.
 //****************************************************************************************************************************************************
-grpc::Status GRPCClient::guiReady(bool &outShowSplashScreen) {
+grpc::Status GRPCClient::guiReady(bool &outShowSplashScreen, bool &outHasCustomTLSCertificate) {
     GuiReadyResponse response;
     Status status = this->logGRPCCallStatus(stub_->GuiReady(this->clientContext().get(), empty, &response), __FUNCTION__);
     if (status.ok()) {
         outShowSplashScreen = response.showsplashscreen();
+        outHasCustomTLSCertificate = response.hascustomtlscertificate();
     }
     return status;
 }
@@ -843,6 +845,16 @@ grpc::Status GRPCClient::currentKeychain(QString &outKeychain) {
 //****************************************************************************************************************************************************
 grpc::Status GRPCClient::setCurrentKeychain(QString const &keychain) {
     return this->logGRPCCallStatus(this->setString(&Bridge::Stub::SetCurrentKeychain, keychain), __FUNCTION__);
+}
+
+
+grpc::Status GRPCClient::getWindowsCertificateMigration(WindowsCertificateMigration &outMigration) {
+    return this->logGRPCCallStatus(stub_->GetWindowsCertificateMigration(this->clientContext().get(), empty, &outMigration), __FUNCTION__);
+}
+
+
+grpc::Status GRPCClient::dismissWindowsCertificateMigration() {
+    return this->logGRPCCallStatus(this->simpleMethod(&Bridge::Stub::DismissWindowsCertificateMigration), __FUNCTION__);
 }
 
 

@@ -97,7 +97,7 @@ public: // member functions.
 
     grpc::Status checkTokens(QString const &clientConfigPath, QString &outReturnedClientToken); ///< Performs a token check.
     grpc::Status addLogEntry(Log::Level level, QString const &package, QString const &message); ///< Performs the "AddLogEntry" gRPC call.
-    grpc::Status guiReady(bool &outShowSplashScreen); ///< performs the "GuiReady" gRPC call.
+    grpc::Status guiReady(bool &outShowSplashScreen, bool &outHasCustomTLSCertificate); ///< performs the "GuiReady" gRPC call.
     grpc::Status isAutostartOn(bool &outIsOn); ///< Performs the "isAutostartOn" gRPC call.
     grpc::Status setIsAutostartOn(bool on); ///< Performs the "setIsAutostartOn" gRPC call.
     grpc::Status isBetaEnabled(bool &outEnabled); ///< Performs the "isBetaEnabled" gRPC call.
@@ -248,6 +248,8 @@ public: // keychain related calls
     grpc::Status setCurrentKeychain(QString const &keychain);
 
 public: // cert related calls
+    grpc::Status getWindowsCertificateMigration(grpc::WindowsCertificateMigration &outMigration);
+    grpc::Status dismissWindowsCertificateMigration();
     grpc::Status isTLSCertificateInstalled(bool &outIsInstalled); ///< Perform the 'IsTLSCertificateInstalled' gRPC call.
     grpc::Status installTLSCertificate(); ///< Perform the 'InstallTLSCertificate' gRPC call.
     grpc::Status exportTLSCertificates(QString const &folderPath); ///< Performs the 'ExportTLSCertificates' gRPC call.

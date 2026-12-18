@@ -18,7 +18,14 @@
 package certs
 
 import (
+	"crypto/rand"
+	"crypto/rsa"
 	"crypto/tls"
+	"crypto/x509"
+	"crypto/x509/pkix"
+	"encoding/asn1"
+	"encoding/pem"
+	"net"
 	"testing"
 	"time"
 
@@ -76,4 +83,87 @@ func TestNewConfig(t *testing.T) {
 	cert, err := tls.X509KeyPair(pemCert, pemKey)
 	require.NoError(t, err)
 	require.NotNil(t, cert)
+}
+
+func TestWindowsCertificateProfile(t *testing.T) {
+	start := time.Now().UTC().Truncate(time.Second)
+	certPEM, keyPEM, err := GenerateWindowsTLSCertificate()
+	end := time.Now().UTC()
+
+	require.NoError(t, err)
+	require.NoError(t, ValidateWindowsTLSCertificate(certPEM))
+
+	config, err := GetConfig(certPEM, keyPEM)
+	require.NoError(t, err)
+
+	cert := config.Certificates[0].Leaf
+	publicKey, ok := cert.PublicKey.(*rsa.PublicKey)
+	require.True(t, ok)
+	require.Equal(t, 2048, publicKey.N.BitLen())
+	require.Equal(t, x509.SHA256WithRSA, cert.SignatureAlgorithm)
+	require.Equal(t, "Proton Mail Bridge", cert.Subject.CommonName)
+	require.NoError(t, cert.VerifyHostname("127.0.0.1"))
+
+	generatedAt := cert.NotBefore.AddDate(0, 0, 49)
+	require.WithinRange(t, generatedAt, start, end)
+	require.Equal(t, generatedAt.AddDate(20, 0, 0), cert.NotAfter)
+}
+
+func TestValidateWindowsTLSCertificateRejectsUnsafeCertificates(t *testing.T) {
+	certPEM, keyPEM, err := GenerateWindowsTLSCertificate()
+	require.NoError(t, err)
+
+	config, err := GetConfig(certPEM, keyPEM)
+	require.NoError(t, err)
+
+	keyPair := config.Certificates[0]
+
+	require.Error(t, ValidateWindowsTLSCertificate(append(append([]byte{}, certPEM...), keyPEM...)))
+
+	tampered := append([]byte(nil), keyPair.Leaf.Raw...)
+	tampered[len(tampered)-1] ^= 1
+	require.ErrorContains(t, ValidateWindowsTLSCertificate(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: tampered})), "self-signature")
+
+	for name, change := range map[string]func(*x509.Certificate){
+		"CA": func(cert *x509.Certificate) { cert.IsCA = true },
+		"certificate signing": func(cert *x509.Certificate) {
+			cert.KeyUsage |= x509.KeyUsageCertSign
+		},
+		"missing basic constraints": func(cert *x509.Certificate) { cert.BasicConstraintsValid = false },
+		"unexpected extension": func(cert *x509.Certificate) {
+			cert.SubjectKeyId = []byte{1, 2, 3}
+		},
+		"noncritical basic constraints": func(cert *x509.Certificate) {
+			cert.ExtraExtensions = []pkix.Extension{{Id: asn1.ObjectIdentifier{2, 5, 29, 19}, Value: []byte{0x30, 0x00}}}
+		},
+		"non-CA with path length": func(cert *x509.Certificate) {
+			cert.ExtraExtensions = []pkix.Extension{{Id: asn1.ObjectIdentifier{2, 5, 29, 19}, Critical: true, Value: []byte{0x30, 3, 2, 1, 0}}}
+		},
+		"client authentication": func(cert *x509.Certificate) {
+			cert.ExtKeyUsage = []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth, x509.ExtKeyUsageClientAuth}
+		},
+		"unknown extended key usage": func(cert *x509.Certificate) {
+			cert.UnknownExtKeyUsage = []asn1.ObjectIdentifier{{1, 2, 3, 4}}
+		},
+		"different IP address": func(cert *x509.Certificate) { cert.IPAddresses = []net.IP{net.IPv4(127, 0, 0, 2)} },
+		"additional DNS name":  func(cert *x509.Certificate) { cert.DNSNames = []string{"localhost"} },
+		"additional registered ID": func(cert *x509.Certificate) {
+			cert.ExtraExtensions = []pkix.Extension{{Id: asn1.ObjectIdentifier{2, 5, 29, 17},
+				Value: []byte{0x30, 0x0a, 0x87, 0x04, 127, 0, 0, 1, 0x88, 0x02, 0x2a, 0x03}}}
+		},
+		"expired": func(cert *x509.Certificate) {
+			cert.NotBefore = cert.NotBefore.AddDate(-1, 0, 0)
+			cert.NotAfter = cert.NotBefore.AddDate(0, 0, 1)
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			template := *keyPair.Leaf
+			change(&template)
+
+			der, err := x509.CreateCertificate(rand.Reader, &template, &template, template.PublicKey, keyPair.PrivateKey)
+			require.NoError(t, err)
+
+			require.Error(t, ValidateWindowsTLSCertificate(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der})))
+		})
+	}
 }

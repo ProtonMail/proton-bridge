@@ -49,6 +49,7 @@ const (
 )
 
 const (
+	WindowsCertificateNotificationDisabled               = "InboxBridgeWindowsCertificateNotificationDisabled"
 	EventLoopNotificationDisabled                        = "InboxBridgeEventLoopNotificationDisabled"
 	IMAPAuthenticateCommandDisabled                      = "InboxBridgeImapAuthenticateCommandDisabled"
 	SMTPSubmissionRequestSentryReportDisabled            = "InboxBridgeSmtpSubmissionRequestSentryReportDisabled"

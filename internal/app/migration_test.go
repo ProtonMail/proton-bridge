@@ -54,7 +54,9 @@ func TestMigratePrefsToVaultWithKeys(t *testing.T) {
 	// Check Json Settings
 	validateJSONPrefs(t, vault)
 
-	cert, key := vault.GetBridgeTLSCert()
+	pair := vault.GetCerts().Bridge
+	cert, key := pair.Cert, pair.Key
+
 	// Check the keys were found and collected.
 	require.Equal(t, "-----BEGIN CERTIFICATE-----", string(cert))
 	require.Equal(t, "-----BEGIN RSA PRIVATE KEY-----", string(key))
@@ -79,7 +81,9 @@ func TestMigratePrefsToVaultWithoutKeys(t *testing.T) {
 	validateJSONPrefs(t, vault)
 
 	// Check the keys were found and collected.
-	cert, key := vault.GetBridgeTLSCert()
+	pair := vault.GetCerts().Bridge
+	cert, key := pair.Cert, pair.Key
+
 	require.NotEqual(t, []byte("-----BEGIN CERTIFICATE-----"), cert)
 	require.NotEqual(t, []byte("-----BEGIN RSA PRIVATE KEY-----"), key)
 }

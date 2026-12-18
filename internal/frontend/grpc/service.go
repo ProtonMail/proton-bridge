@@ -91,13 +91,14 @@ type Service struct {
 	password                []byte
 	twoPasswordAttemptCount int
 
-	log                *logrus.Entry
-	initializing       sync.WaitGroup
-	initializationDone sync.Once
-	firstTimeAutostart sync.Once
-	parentPID          int
-	parentPIDDoneCh    chan struct{}
-	showOnStartup      bool
+	log                        *logrus.Entry
+	initializing               sync.WaitGroup
+	initializationDone         sync.Once
+	firstTimeAutostart         sync.Once
+	windowsCertificateReminder sync.Once
+	parentPID                  int
+	parentPIDDoneCh            chan struct{}
+	showOnStartup              bool
 
 	hvDetails    *proton.APIHVDetails
 	useHvDetails bool
